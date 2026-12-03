@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/main}">
+<head><title>Yêu thích - UTEGear</title></head><body>
+<main layout:fragment="content" class="section">
+ <section class="container" data-customer-view="wishlist" aria-labelledby="wishlist-title">
+  <h1 id="wishlist-title">Danh sách yêu thích</h1>
+  <p data-view-status role="status" aria-live="polite">Đang tải danh sách…</p>
+  <noscript>Cần bật JavaScript để tải danh sách yêu thích.</noscript>
+  <div data-view-items></div>
+  <a href="/products" class="btn btn-outline-primary">Khám phá sản phẩm</a>
+  <a href="/login" class="btn btn-outline-primary">Đăng nhập</a>
+ </section>
+</main></body></html>

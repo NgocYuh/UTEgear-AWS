@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<th:block th:fragment="footer">
+    <footer class="site-footer">
+
+        <!-- Main Footer Navigation (Asymmetric column weighting) -->
+        <div class="footer-main-area">
+            <div class="container">
+                <div class="row g-4">
+
+                    <!-- Brand Column -->
+                    <div class="col-lg-4 col-md-12 footer-brand-col">
+                        <div class="footer-brand">
+                            <span class="brand-name">UTE<span class="text-danger">Gear</span></span>
+                        </div>
+                        <p class="footer-desc">Cửa hàng phụ kiện gaming chính hãng.<br>Đồng hành cùng cộng đồng game thủ Việt.</p>
+                        <div class="social-icons" aria-label="Mạng xã hội UTEGear">
+                            <a href="https://facebook.com" target="_blank" rel="noopener" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+                            <a href="https://instagram.com" target="_blank" rel="noopener" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+                            <a href="https://tiktok.com" target="_blank" rel="noopener" aria-label="TikTok"><i class="bi bi-tiktok"></i></a>
+                            <a href="https://youtube.com" target="_blank" rel="noopener" aria-label="YouTube"><i class="bi bi-youtube"></i></a>
+                        </div>
+                    </div>
+
+                    <!-- Policy Quick Links -->
+                    <div class="col-lg-4 col-md-6">
+                        <div class="footer-col-title">Chính sách</div>
+                        <ul class="footer-links">
+                            <li><a href="/contact">Chính sách bảo hành</a></li>
+                            <li><a href="/contact">Chính sách đổi trả</a></li>
+                            <li><a href="/contact">Chính sách vận chuyển</a></li>
+                            <li><a href="/contact">Chính sách bảo mật</a></li>
+                            <li><a href="/about">Giới thiệu UTEGear</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Store & Support Info -->
+                    <div class="col-lg-4 col-md-6">
+                        <div class="footer-col-title">Liên hệ</div>
+                        <ul class="footer-contact-list">
+                            <li class="footer-contact-item">
+                                <i class="bi bi-telephone-fill"></i>
+                                <div>
+                                    <a href="tel:19001234">1900 1234</a>
+                                </div>
+                            </li>
+                            <li class="footer-contact-item">
+                                <i class="bi bi-envelope-fill"></i>
+                                <div>
+                                    <a href="mailto:support@utegear.vn">support@utegear.vn</a>
+                                </div>
+                            </li>
+                            <li class="footer-contact-item">
+                                <i class="bi bi-geo-alt-fill"></i>
+                                <div>
+                                    <a href="/stores">Xem showroom &rarr;</a>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Legal & Payment Bar -->
+        <div class="footer-bottom">
+            <div class="container">
+                <div class="footer-bottom-layout">
+                    <div>
+                        <span>&copy; <span th:text="${#temporals.year(#temporals.createNow())}">2026</span> UTEGear Co., Ltd. Tất cả quyền được bảo lưu.</span>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </footer>
+</th:block>
+
+</body>
+</html>
+

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/admin}">
+<head><title>Quản lý cửa hàng và kho - UTEGear</title></head>
+<body>
+<main layout:fragment="content" class="admin-content-wrapper" data-admin-page="stores">
+    <header class="admin-page-header"><div class="admin-page-header-info"><h1 class="admin-page-title">Quản lý cửa hàng và tồn kho</h1></div></header>
+    <p data-admin-status role="status" aria-live="polite">Đang tải cửa hàng…</p>
+    <section class="admin-panel"><h2 class="admin-panel-title">Thông tin cửa hàng</h2>
+        <form data-admin-form="stores" class="row g-3 mt-1"><input type="hidden" name="id">
+            <div class="col-md-4"><label class="form-label" for="store-name">Tên cửa hàng</label><input class="form-control" id="store-name" name="name" maxlength="200" required></div>
+            <div class="col-md-5"><label class="form-label" for="store-address">Địa chỉ</label><input class="form-control" id="store-address" name="address" maxlength="255" required></div>
+            <div class="col-md-3"><label class="form-label" for="store-province">Tỉnh/Thành phố</label><input class="form-control" id="store-province" name="province" maxlength="100" required></div>
+            <div class="col-md-3"><label class="form-label" for="store-district">Quận/Huyện</label><input class="form-control" id="store-district" name="district" maxlength="100"></div>
+            <div class="col-md-3"><label class="form-label" for="store-phone">Điện thoại</label><input class="form-control" id="store-phone" name="phone" maxlength="20"></div>
+            <div class="col-md-3"><label class="form-label" for="store-email">Email</label><input class="form-control" id="store-email" name="email" type="email" maxlength="100"></div>
+            <div class="col-md-3"><label class="form-label" for="store-image">URL ảnh</label><input class="form-control" id="store-image" name="imageUrl" type="url" maxlength="500"></div>
+            <div class="col-md-3"><label class="form-label" for="store-opening">Giờ mở cửa</label><input class="form-control" id="store-opening" name="openingTime" type="time" value="08:00" required></div>
+            <div class="col-md-3"><label class="form-label" for="store-closing">Giờ đóng cửa</label><input class="form-control" id="store-closing" name="closingTime" type="time" value="21:00" required></div>
+            <div class="col-md-3 d-flex align-items-end"><div class="form-check mb-2"><input class="form-check-input" id="store-active" name="active" type="checkbox" checked><label class="form-check-label" for="store-active">Hoạt động</label></div></div>
+            <div class="col-12"><label class="form-label" for="store-description">Mô tả</label><textarea class="form-control" id="store-description" name="description" rows="2"></textarea></div>
+            <div class="col-12 d-flex gap-2"><button class="btn-admin-primary" type="submit">Lưu cửa hàng</button><button class="btn-admin-secondary" type="reset" data-admin-reset>Nhập mới</button></div>
+        </form>
+    </section>
+    <section class="admin-panel"><div class="admin-table-container"><table class="admin-table"><thead><tr><th>Cửa hàng</th><th>Địa chỉ</th><th>Giờ mở cửa</th><th>Trạng thái</th><th class="text-end">Thao tác</th></tr></thead><tbody data-admin-rows></tbody></table></div><p data-admin-empty hidden>Chưa có cửa hàng. Hãy tạo cửa hàng trước khi nhập tồn kho.</p></section>
+    <section class="admin-panel" data-inventory-panel><h2 class="admin-panel-title">Tồn kho theo biến thể</h2>
+        <div class="row g-3 mt-1"><div class="col-md-4"><label class="form-label" for="inventory-store">Cửa hàng</label><select id="inventory-store" class="form-select" data-inventory-store><option value="">Chọn cửa hàng</option></select></div><div class="col-md-5"><label class="form-label" for="inventory-variant">Biến thể</label><select id="inventory-variant" class="form-select" data-inventory-variant><option value="">Chọn biến thể</option></select></div><div class="col-md-3"><label class="form-label" for="inventory-quantity">Số lượng mới</label><div class="input-group"><input id="inventory-quantity" class="form-control" data-inventory-quantity type="number" min="0" value="0"><button class="btn-admin-primary" type="button" data-inventory-save>Lưu tồn</button></div></div></div>
+        <div class="admin-table-container mt-3"><table class="admin-table"><thead><tr><th>Cửa hàng</th><th>Sản phẩm</th><th>SKU</th><th>Số lượng</th><th>Cập nhật</th></tr></thead><tbody data-inventory-rows></tbody></table></div><p data-inventory-empty hidden>Chưa có bản ghi tồn kho cho cửa hàng đã chọn. Chọn biến thể và nhập số lượng để khởi tạo.</p>
+        <form class="row g-3 mt-3" data-transfer-form><h3 class="h6">Điều chuyển tồn kho</h3><div class="col-md-3"><label class="form-label" for="transfer-source">Cửa hàng nguồn</label><select id="transfer-source" class="form-select" name="sourceStoreId" required></select></div><div class="col-md-3"><label class="form-label" for="transfer-destination">Cửa hàng đích</label><select id="transfer-destination" class="form-select" name="destinationStoreId" required></select></div><div class="col-md-4"><label class="form-label" for="transfer-variant">Biến thể</label><select id="transfer-variant" class="form-select" name="variantId" required></select></div><div class="col-md-2"><label class="form-label" for="transfer-quantity">Số lượng</label><div class="input-group"><input id="transfer-quantity" class="form-control" name="quantity" type="number" min="1" value="1" required><button class="btn-admin-secondary" type="submit">Chuyển</button></div></div></form>
+    </section>
+</main>
+</body>
+</html>

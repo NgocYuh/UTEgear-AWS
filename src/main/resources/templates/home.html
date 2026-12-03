@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/main}">
+<head><title>UTEGear - Phụ kiện gaming chính hãng</title></head>
+<body>
+<main layout:fragment="content" class="home-compact">
+    <section class="home-hero container" aria-label="Khuyến mãi nổi bật">
+        <a href="/products" class="home-hero-main">
+            <img src="/images/banners/home-compact-hero.png" th:src="${mainBannerUrl != null ? mainBannerUrl : '/images/banners/home-compact-hero.png'}" alt="Bàn phím cơ trong góc chơi gaming" width="1536" height="1024" fetchpriority="high" onerror="this.onerror=null;this.src='/images/placeholder.svg'">
+            <div class="home-hero-copy"><h1>NÂNG CẤP<br>GÓC CHƠI</h1><p>Gear chính hãng. Trải nghiệm khác biệt.</p><span class="home-hero-cta">Khám phá ngay <i class="bi bi-arrow-right" aria-hidden="true"></i></span></div>
+        </a>
+        <div class="home-hero-side">
+            <a href="/category/chuot" class="home-hero-tile"><img src="/images/banners/home-compact-mouse.png" alt="Chuột gaming" width="1536" height="1024" onerror="this.onerror=null;this.src='/images/placeholder.svg'"><span>Chuột gaming <i class="bi bi-arrow-right-circle" aria-hidden="true"></i></span></a>
+            <a href="/category/tai-nghe" class="home-hero-tile"><img src="/images/banners/home-compact-headset.png" alt="Tai nghe gaming" width="1536" height="1024" onerror="this.onerror=null;this.src='/images/placeholder.svg'"><span>Tai nghe <i class="bi bi-arrow-right-circle" aria-hidden="true"></i></span></a>
+        </div>
+    </section>
+    <nav class="container home-categories" aria-label="Danh mục phổ biến">
+        <a th:each="c, item : ${categories}" th:if="${item.index &lt; 6}" th:href="@{/products(categoryId=${c.id})}"><i class="bi" th:classappend="${c.slug == 'keyboard' ? 'bi-keyboard' : (c.slug == 'mouse' ? 'bi-mouse' : (c.slug == 'headset' ? 'bi-headphones' : 'bi-grid'))}" aria-hidden="true"></i><span th:text="${c.name}"></span></a>
+        <a href="/products" th:if="${categories == null or categories.isEmpty()}"><i class="bi bi-grid" aria-hidden="true"></i>Tất cả sản phẩm</a>
+    </nav>
+    <section class="container home-sale" aria-label="Flash Sale">
+        <div class="flash-sale-banner" data-flash-sale data-ends-at="2026-12-25T23:59:00+07:00">
+            <div class="flash-sale-copy"><h2><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i> FLASH SALE</h2><p>Kết thúc lúc 23:59 ngày 25/12/2026 (giờ Việt Nam)</p></div>
+            <div class="flash-sale-timer" role="timer" aria-label="Thời gian còn lại của Flash Sale" aria-live="off" hidden>
+                <span class="flash-sale-time"><strong data-countdown-hours>--</strong><small>GIỜ</small></span>
+                <span class="flash-sale-time"><strong data-countdown-minutes>--</strong><small>PHÚT</small></span>
+                <span class="flash-sale-time"><strong data-countdown-seconds>--</strong><small>GIÂY</small></span>
+            </div>
+            <span class="flash-sale-status" data-countdown-status role="status"></span>
+            <a href="/products?onSale=true" class="flash-sale-cta">Xem tất cả <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="product-grid" th:if="${onSaleProducts != null and !onSaleProducts.isEmpty()}">
+            <th:block th:each="p, item : ${onSaleProducts}" th:if="${item.index &lt; 4}"><th:block th:replace="~{fragments/product-card :: productCard(${p})}"></th:block></th:block>
+        </div>
+        <p class="home-empty" th:if="${onSaleProducts == null or onSaleProducts.isEmpty()}">Chưa có sản phẩm giảm giá. <a href="/products">Khám phá sản phẩm →</a></p>
+    </section>
+    <section class="container home-discovery" data-product-tabs aria-label="Khám phá sản phẩm">
+        <div class="home-discovery-heading"><div role="tablist" aria-label="Nhóm sản phẩm"><button type="button" id="tab-featured" role="tab" aria-controls="panel-featured" aria-selected="true" tabindex="0">Nổi bật</button>
+<button type="button" id="tab-bestsellers" role="tab" aria-controls="panel-bestsellers" aria-selected="false" tabindex="-1">Bán chạy</button>
+<button type="button" id="tab-latest" role="tab" aria-controls="panel-latest" aria-selected="false" tabindex="-1">Mới về</button></div><a href="/products" class="home-view-all">Xem tất cả →</a></div>
+        <section id="panel-featured" role="tabpanel" aria-labelledby="tab-featured" tabindex="0">
+    <div class="product-grid" th:if="${featuredProducts != null and !featuredProducts.isEmpty()}">
+        <th:block th:each="p, item : ${featuredProducts}" th:if="${item.index &lt; 4}"><th:block th:replace="~{fragments/product-card :: productCard(${p})}"></th:block></th:block>
+    </div>
+    <p class="home-empty" th:if="${featuredProducts == null or featuredProducts.isEmpty()}">Chưa có sản phẩm trong mục này. <a href="/products">Khám phá tất cả sản phẩm →</a></p>
+</section>
+<section id="panel-bestsellers" role="tabpanel" aria-labelledby="tab-bestsellers" tabindex="0" hidden>
+    <div class="product-grid" th:if="${bestSellers != null and !bestSellers.isEmpty()}">
+        <th:block th:each="p, item : ${bestSellers}" th:if="${item.index &lt; 4}"><th:block th:replace="~{fragments/product-card :: productCard(${p})}"></th:block></th:block>
+    </div>
+    <p class="home-empty" th:if="${bestSellers == null or bestSellers.isEmpty()}">Chưa có sản phẩm trong mục này. <a href="/products">Khám phá tất cả sản phẩm →</a></p>
+</section>
+<section id="panel-latest" th:with="latest=${latestProducts != null ? latestProducts : featuredProducts}" role="tabpanel" aria-labelledby="tab-latest" tabindex="0" hidden>
+    <div class="product-grid" th:if="${latest != null and !latest.isEmpty()}">
+        <th:block th:each="p, item : ${latest}" th:if="${item.index &lt; 4}"><th:block th:replace="~{fragments/product-card :: productCard(${p})}"></th:block></th:block>
+    </div>
+    <p class="home-empty" th:if="${latest == null or latest.isEmpty()}">Chưa có sản phẩm trong mục này. <a href="/products">Khám phá tất cả sản phẩm →</a></p>
+</section>
+    </section>
+</main>
+<th:block layout:fragment="scripts">
+    <script th:src="@{/js/domain/flash-sale.js}" defer></script>
+    <script th:src="@{/js/components/product-tabs.js}" defer></script>
+</th:block>
+</body>
+</html>
