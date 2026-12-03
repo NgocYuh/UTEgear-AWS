@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/admin}">
+<head><title>Quản lý tài khoản - UTEGear</title></head>
+<body>
+<main layout:fragment="content" class="admin-content-wrapper" data-admin-page="users">
+    <header class="admin-page-header"><div class="admin-page-header-info"><h1 class="admin-page-title">Quản lý tài khoản</h1></div></header>
+    <p data-admin-status role="status" aria-live="polite">Đang tải tài khoản…</p>
+    <section class="admin-panel"><div class="admin-table-container"><table class="admin-table"><thead><tr><th>Người dùng</th><th>Liên hệ</th><th>Vai trò</th><th>Cửa hàng phụ trách</th><th>Trạng thái</th><th>Ngày tạo</th><th class="text-end">Thao tác</th></tr></thead><tbody data-admin-rows></tbody></table></div><p data-admin-empty hidden>Chưa có tài khoản trong hệ thống.</p></section>
+</main>
+</body>
+</html>

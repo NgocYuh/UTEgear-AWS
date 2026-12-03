@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/admin}">
+<head><title>Quản lý đơn hàng - UTEGear</title></head>
+<body>
+<main layout:fragment="content" class="admin-content-wrapper">
+    <section data-orders-view="admin">
+        <header class="admin-page-header"><div class="admin-page-header-info"><h1 class="admin-page-title">Quản lý đơn hàng</h1></div></header>
+        <p data-view-status role="status" aria-live="polite">Đang tải đơn hàng…</p>
+        <p data-realtime-status role="status" aria-live="polite"></p>
+        <label for="admin-order-filter" class="form-label">Trạng thái</label>
+        <select id="admin-order-filter" data-order-filter class="form-select mb-3"><option value="">Tất cả</option><option value="PENDING">Chờ xác nhận</option><option value="CONFIRMED">Đã xác nhận</option><option value="PROCESSING">Đang chuẩn bị hàng</option><option value="SHIPPING">Đang giao hàng</option><option value="COMPLETED">Hoàn tất</option><option value="CANCELLED">Đã hủy</option></select>
+        <div data-view-items></div>
+        <nav data-order-pagination aria-label="Phân trang" class="d-flex gap-2"></nav>
+        <section data-order-detail class="surface-card p-3 mt-3" aria-label="Chi tiết đơn hàng"></section>
+    </section>
+</main>
+</body>
+</html>

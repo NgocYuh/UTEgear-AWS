@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+
+<body>
+
+<th:block th:fragment="header">
+
+    <!-- Main header: logo, search and account actions -->
+    <header class="main-navbar">
+        <div class="container">
+            <div class="header-primary-row">
+
+                <!-- Brand / Logo -->
+                <a class="brand" href="/" aria-label="UTEGear Trang chủ">
+                    <div class="brand-text">
+                        <span class="brand-name">UTE<span class="brand-accent">Gear</span></span>
+                    </div>
+                </a>
+
+                <!-- Desktop Search Region (Asymmetrical prominence, keyboard shortcut) -->
+                <div class="header-search-region d-none d-lg-block">
+                    <form class="header-search-form" action="/search" method="get" role="search">
+                        <div class="search-input-group">
+                            <input class="search-input" type="search" name="q"
+                                   th:value="${keyword}"
+                                   placeholder="Bạn cần tìm gì?"
+                                   aria-label="Tìm kiếm sản phẩm" autocomplete="off">
+                            <button type="submit" class="search-submit-btn" aria-label="Tìm kiếm">
+                                <i class="bi bi-search"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Commercial Header Actions (Account, Wishlist, Cart) -->
+                <div class="header-actions-group">
+
+                    <details class="account-dropdown" data-account-dropdown>
+                        <summary class="header-action-item account-trigger" aria-controls="headerAccountPanel" aria-expanded="false">
+                            <span class="header-action-icon"><i class="bi bi-person-circle" aria-hidden="true"></i></span>
+                            <span class="header-action-text">
+                                <span class="header-action-title" data-session-name>Đăng nhập</span>
+                            </span>
+                            <i class="bi bi-chevron-down account-chevron" aria-hidden="true"></i>
+                        </summary>
+                        <div class="account-panel" id="headerAccountPanel">
+                            <div class="account-identity" data-session-controls data-session-authenticated hidden>
+                                <strong data-session-name></strong>
+                                <span data-session-email></span>
+                            </div>
+                            <div class="account-guest" data-session-guest>
+                                <a href="/login"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>Đăng nhập</a>
+                                <a href="/register"><i class="bi bi-person-plus" aria-hidden="true"></i>Đăng ký</a>
+                            </div>
+                            <a href="/profile" data-session-authenticated hidden><i class="bi bi-person" aria-hidden="true"></i>Tài khoản của tôi</a>
+                            <a href="/orders" data-session-authenticated hidden><i class="bi bi-bag" aria-hidden="true"></i>Đơn hàng của tôi</a>
+                            <a href="/wishlist"><i class="bi bi-heart" aria-hidden="true"></i>Danh sách yêu thích</a>
+                            <a href="/admin/support" data-support-link hidden><i class="bi bi-headset" aria-hidden="true"></i>Hộp thư hỗ trợ</a>
+                            <a href="/admin" data-admin-link hidden><i class="bi bi-shield-lock" aria-hidden="true"></i>Quản trị</a>
+                            <button type="button" data-session-logout data-session-authenticated hidden><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Đăng xuất</button>
+                        </div>
+                    </details>
+
+                    <!-- Cart Action (Higher Transactional Prominence) -->
+                    <a href="/cart" class="header-action-item cart-action-item" aria-label="Giỏ hàng" title="Giỏ hàng mua sắm">
+                        <div class="header-action-icon">
+                            <i class="bi bi-cart3"></i>
+                            <span class="action-count-badge" id="cartCount"
+                                  th:text="${cartCount != null ? cartCount : 0}">0</span>
+                        </div>
+
+                    </a>
+
+                    <!-- Mobile Drawer Toggler (< 992px) -->
+                    <button class="btn btn-ghost d-lg-none p-2 ms-1" type="button"
+                            data-bs-toggle="offcanvas" data-bs-target="#mobileNavDrawer"
+                            aria-controls="mobileNavDrawer" aria-label="Mở danh mục menu">
+                        <i class="bi bi-list fs-4"></i>
+                    </button>
+
+                </div>
+
+            </div>
+        </div>
+
+        <!-- =====================================================
+             3. SECONDARY CATEGORY NAVIGATION ROW (Desktop Only)
+             ===================================================== -->
+        <div class="header-nav-row d-none d-lg-block">
+            <div class="container nav-bar-container">
+
+                <ul class="primary-category-nav">
+                    <!-- Products Catalog Button with Mega Menu -->
+                    <li class="nav-item product-menu">
+                        <a class="nav-link all-products-link" th:href="@{/products}"
+                           th:classappend="${activePage == 'products'} ? 'active'">
+                            <i class="bi bi-grid-3x3-gap-fill"></i>
+                            <span>Danh mục</span>
+                            <i class="bi bi-chevron-down ms-1" style="font-size: 0.7rem;"></i>
+                        </a>
+
+                        <!-- ASYMMETRICAL EDITORIAL MEGA MENU -->
+                        <div class="product-mega-menu">
+                            <div class="container">
+                                <div class="mega-menu-grid">
+
+                                    <!-- Col 1: Keyboards -->
+                                    <div class="mega-menu-col">
+                                        <div class="mega-menu-col-header">
+                                            <i class="bi bi-keyboard"></i>
+                                            <span>Bàn phím cơ</span>
+                                        </div>
+                                        <ul class="mega-menu-links">
+                                            <li><a href="/category/ban-phim">Tất cả bàn phím</a></li>
+                                            <li><a href="/category/ban-phim?sort=effectivePrice,asc">Bàn phím phổ thông</a></li>
+                                            <li><a href="/category/keycap" class="sub-item">Keycap custom</a></li>
+                                            <li><a href="/category/switch" class="sub-item">Switch cơ học</a></li>
+                                            <li><a href="/category/ban-phim?q=wireless">Bàn phím không dây</a></li>
+                                        </ul>
+                                    </div>
+
+                                    <!-- Col 2: Mouse & Mousepad -->
+                                    <div class="mega-menu-col">
+                                        <div class="mega-menu-col-header">
+                                            <i class="bi bi-mouse"></i>
+                                            <span>Chuột gaming</span>
+                                        </div>
+                                        <ul class="mega-menu-links">
+                                            <li><a href="/category/chuot">Tất cả chuột gaming</a></li>
+                                            <li><a href="/category/chuot?q=wireless">Chuột không dây eSports</a></li>
+                                            <li><a href="/category/phu-kien?q=lót chuột">Lót chuột Speed / Control</a></li>
+                                            <li><a href="/category/chuot?q=ergonomic&amp;sort=effectivePrice,asc">Chuột công thái học</a></li>
+                                        </ul>
+                                    </div>
+
+                                    <!-- Col 3: Audio & Headset -->
+                                    <div class="mega-menu-col">
+                                        <div class="mega-menu-col-header">
+                                            <i class="bi bi-headphones"></i>
+                                            <span>Âm thanh gaming</span>
+                                        </div>
+                                        <ul class="mega-menu-links">
+                                            <li><a href="/category/tai-nghe">Tai nghe gaming 7.1</a></li>
+                                            <li><a href="/category/tai-nghe?q=wireless">Tai nghe không dây</a></li>
+                                            <li><a href="/category/tai-nghe?q=microphone">Microphone stream / podcast</a></li>
+                                        </ul>
+                                    </div>
+
+                                    <!-- Col 4: Cables & Accessories -->
+                                    <div class="mega-menu-col">
+                                        <div class="mega-menu-col-header">
+                                            <i class="bi bi-usb-plug"></i>
+                                            <span>Dây cáp &amp; Hub</span>
+                                        </div>
+                                        <ul class="mega-menu-links">
+                                            <li><a href="/category/phu-kien">Tất cả phụ kiện</a></li>
+                                            <li><a href="/category/phu-kien?q=hub" class="sub-item">Bộ chia USB Hub</a></li>
+                                            <li><a href="/category/phu-kien?q=HDMI" class="sub-item">Cáp HDMI 2.1 4K/8K</a></li>
+                                            <li><a href="/category/phu-kien?q=Type-C" class="sub-item">Cáp Type-C sạc &amp; data</a></li>
+                                            <li><a href="/category/phu-kien?q=DisplayPort" class="sub-item">Cáp DisplayPort 1.4/2.0</a></li>
+                                            <li><a href="/category/phu-kien?q=tay cầm">Tay cầm chơi game</a></li>
+                                        </ul>
+                                    </div>
+
+                                    <!-- Col 5: Editorial Highlight / Promo Card (Controlled Asymmetry) -->
+                                    <div class="mega-menu-col">
+                                        <div class="mega-menu-featured">
+                                            <span class="featured-badge">
+                                                <i class="bi bi-fire"></i> Ưu đãi đặc biệt
+                                            </span>
+                                            <h6 class="featured-title">Trang bị Gaming Chuẩn Pro</h6>
+                                            <p class="featured-desc">
+                                                Bảo hành chính hãng 1 đổi 1 trong 30 ngày. Đa dạng mẫu mã switch và switch hotswap cao cấp.
+                                            </p>
+                                            <a href="/products?onSale=true" class="featured-cta">
+                                                <span>Xem sản phẩm đang giảm giá</span>
+                                                <i class="bi bi-arrow-right"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/category/ban-phim}">Bàn phím</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/category/chuot}">Chuột</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/category/tai-nghe}">Tai nghe</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/category/phu-kien}">Phụ kiện</a>
+                    </li>
+
+
+                </ul>
+
+                <div class="nav-secondary-badges">
+                    <a href="/stores" th:classappend="${activePage == 'stores'} ? 'text-primary fw-bold'">
+                        <i class="bi bi-shop"></i>
+                        <span>Showroom</span>
+                    </a>
+
+                </div>
+
+            </div>
+        </div>
+
+    </header>
+
+    <!-- =====================================================
+         4. MOBILE SEARCH ROW (< 992px)
+         ===================================================== -->
+    <div class="mobile-search-strip d-lg-none">
+        <div class="container">
+            <form action="/search" method="get" class="w-100" role="search">
+                <div class="search-input-group">
+                    <input class="search-input" type="search" name="q"
+                           th:value="${keyword}"
+                           placeholder="Tìm sản phẩm tại UTEGear..."
+                           aria-label="Tìm kiếm sản phẩm" autocomplete="off">
+                    <button type="submit" class="search-submit-btn" aria-label="Tìm kiếm">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================
+         5. MOBILE NAVIGATION OFFCANVAS DRAWER (< 992px)
+         ===================================================== -->
+    <div class="offcanvas offcanvas-start mobile-nav-offcanvas d-lg-none" tabindex="-1" id="mobileNavDrawer"
+         aria-labelledby="mobileNavDrawerLabel">
+        <div class="offcanvas-header">
+            <div class="d-flex align-items-center gap-2">
+                <div class="brand-icon" style="width: 32px; height: 32px; font-size: 1rem;">
+                    <i class="bi bi-controller"></i>
+                </div>
+                <span class="fw-bold text-primary fs-6" id="mobileNavDrawerLabel">UTEGear Menu</span>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Đóng"></button>
+        </div>
+        <div class="offcanvas-body">
+
+            <!-- Mobile Auth Card -->
+            <div class="mobile-user-status">
+                <div data-session-authenticated hidden>
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <i class="bi bi-person-circle fs-4 text-primary"></i>
+                        <div>
+                            <div class="fw-bold text-dark fs-7" data-session-name>Tài khoản</div>
+                            <small class="text-muted fs-8" data-session-email></small>
+                        </div>
+                    </div>
+                    <a href="/profile" class="btn btn-sm btn-outline-primary w-100 mb-1">Quản lý tài khoản</a>
+                    <a href="/admin/support" data-support-link hidden class="btn btn-sm btn-outline-primary w-100 mb-1">Hộp thư hỗ trợ</a>
+                    <a href="/admin" data-admin-link hidden class="btn btn-sm btn-primary w-100">Trang quản trị</a>
+                </div>
+                <div class="d-flex gap-2" data-session-guest>
+                    <a href="/login" class="btn btn-sm btn-outline-primary flex-fill">Đăng nhập</a>
+                    <a href="/register" class="btn btn-sm btn-utama flex-fill">Đăng ký</a>
+                </div>
+            </div>
+
+            <!-- Categories -->
+            <div class="mobile-nav-group-title">Danh mục sản phẩm</div>
+            <ul class="mobile-nav-list">
+                <li><a href="/products"><strong>Tất cả sản phẩm</strong> <i class="bi bi-chevron-right text-muted"></i></a></li>
+                <li><a href="/category/ban-phim">Bàn phím cơ <i class="bi bi-chevron-right text-muted"></i></a></li>
+                <li><a href="/category/chuot">Chuột gaming <i class="bi bi-chevron-right text-muted"></i></a></li>
+                <li><a href="/category/tai-nghe">Tai nghe &amp; Âm thanh <i class="bi bi-chevron-right text-muted"></i></a></li>
+                <li><a href="/category/phu-kien">Phụ kiện <i class="bi bi-chevron-right text-muted"></i></a></li>
+                <li><a href="/category/phu-kien?q=tay cầm">Tay cầm chơi game <i class="bi bi-chevron-right text-muted"></i></a></li>
+                <li><a href="/products?onSale=true" class="text-danger"><strong>Khuyến mãi đặc biệt</strong> <i class="bi bi-percent"></i></a></li>
+            </ul>
+
+            <!-- Information -->
+            <div class="mobile-nav-group-title">Thông tin &amp; Hỗ trợ</div>
+            <ul class="mobile-nav-list">
+                <li><a href="/stores">Hệ thống showroom <i class="bi bi-geo-alt text-muted"></i></a></li>
+                <li><a href="/about">Giới thiệu UTEGear <i class="bi bi-info-circle text-muted"></i></a></li>
+                <li><a href="/contact">Liên hệ hỗ trợ <i class="bi bi-headset text-muted"></i></a></li>
+            </ul>
+
+        </div>
+    </div>
+
+</th:block>
+
+<!-- GLOBAL TOAST AREA FRAGMENT -->
+<th:block th:fragment="toastArea">
+    <div class="toast-container position-fixed top-0 end-0 p-3" id="toastContainer" style="z-index: var(--z-toast);">
+    </div>
+</th:block>
+
+</body>
+</html>
