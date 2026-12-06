@@ -1,5 +1,5 @@
 {
-  "version": "1.2",
+  "version": "1.3",
   "note": "Dữ liệu giả lập. Các phản hồi là snapshot độc lập. Phản hồi nhị phân chỉ mô tả header.",
   "api": {
     "upload": {
@@ -555,6 +555,35 @@
         "detailUrl": "/api/products/102/aws-images/e12519db-d8b7-42be-84ea-1ad7c6768fcd/detail",
         "imageVersion": 2
       }
+    },
+    "failedTimeout": {
+      "method": "GET",
+      "path": "/api/admin/products/102/aws-image-jobs/c65210b5-20d7-44d5-986c-1b81aeec9b18",
+      "httpStatus": 200,
+      "body": {
+        "productId": 102,
+        "jobId": "c65210b5-20d7-44d5-986c-1b81aeec9b18",
+        "status": "FAILED",
+        "createdAt": "2026-12-04T01:00:00Z",
+        "updatedAt": "2026-12-04T01:05:02Z",
+        "input": {
+          "contentType": "image/jpeg",
+          "sizeBytes": 512,
+          "width": null,
+          "height": null
+        },
+        "outputs": null,
+        "error": {
+          "code": "PROCESSING_TIMEOUT",
+          "message": "X? l? qu? th?i gian; vui l?ng t?i ?nh l?i."
+        },
+        "isApplied": false,
+        "imageVersion": 0
+      },
+      "headers": {
+        "Cache-Control": "no-store"
+      },
+      "note": "V? d? ??c l?p: GET ph?t hi?n PROCESSING qu? 5 ph?t v? c?p nh?t c? ?i?u ki?n th?nh FAILED."
     }
   },
   "dynamoDB": {

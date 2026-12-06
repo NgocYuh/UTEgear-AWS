@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-06",
+  "region": "ap-southeast-2",
+  "function": {
+    "name": "IMAGE_PROCESSOR_REDACTED",
+    "state": "Active",
+    "runtime": "python3.12",
+    "handler": "lambda_handler.lambda_handler",
+    "codeSha256Base64": "rp0dOHLRCas/bLwppI5ej3NCd5f6ZOyLcOh/DLYmahE=",
+    "timeoutSeconds": 60,
+    "memoryMB": 512
+  },
+  "trigger": {
+    "bucket": "INPUT_BUCKET_REDACTED",
+    "event": "s3:ObjectCreated:*",
+    "prefix": "jobs/",
+    "suffix": "/original"
+  },
+  "logs": {
+    "group": "/aws/lambda/IMAGE_PROCESSOR_REDACTED",
+    "retentionDays": 7
+  },
+  "validImage": {
+    "jobId": "JOB_READY_REDACTED",
+    "inputKey": "jobs/JOB_READY_REDACTED/original",
+    "inputBytes": 8884,
+    "dynamoStatus": "READY",
+    "downloadVerified": "Both S3 outputs downloaded and opened as JPEG; detail watermark visually checked",
+    "outputBucket": "OUTPUT_BUCKET_REDACTED",
+    "thumbnail": {
+      "key": "jobs/JOB_READY_REDACTED/thumbnail.jpg",
+      "bytes": 2857,
+      "width": 320,
+      "height": 180,
+      "contentType": "image/jpeg"
+    },
+    "detail": {
+      "key": "jobs/JOB_READY_REDACTED/detail.jpg",
+      "bytes": 9872,
+      "width": 640,
+      "height": 360,
+      "contentType": "image/jpeg"
+    },
+    "cloudWatchMessage": "{'jobId': 'JOB_READY_REDACTED', 'result': 'READY'}"
+  },
+  "brokenImage": {
+    "jobId": "JOB_FAILED_REDACTED",
+    "inputKey": "jobs/JOB_FAILED_REDACTED/original",
+    "inputBytes": 18,
+    "dynamoStatus": "FAILED",
+    "errorCode": "INVALID_IMAGE",
+    "outputObjectCount": 0,
+    "cloudWatchMessage": "{'jobId': 'JOB_FAILED_REDACTED', 'result': 'FAILED', 'code': 'INVALID_IMAGE'}"
+  },
+  "scope": "Direct S3 to Lambda to DynamoDB acceptance. Spring Boot and Render integration are separate BE tasks.",
+  "redactedForPublicRepo": true
+}

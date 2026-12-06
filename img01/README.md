@@ -1,0 +1,23 @@
+# IMG-01–03 — Xử lý ảnh AWS
+
+Đầu vào của Lambda là byte object S3. `input_validation.py` kiểm tra byte thực tế: JPEG/PNG tĩnh, không rỗng, tối đa 4 MiB và 25 triệu pixel; phát hiện ảnh hỏng, APNG, MIME sai nếu có truyền MIME; áp dụng hướng EXIF trước khi trả ảnh cho IMG-02. Lỗi có `ImageInputError.code` theo hợp đồng BE-01. Không truy cập AWS ở bước này.
+
+Các file trong `samples/` là ảnh **tổng hợp**: ngang, dọc, nhỏ, trong suốt, có EXIF xoay, APNG và JPEG hỏng. Không phải ảnh sản phẩm hoặc dữ liệu thật. Tạo lại và kiểm tra bằng:
+
+```powershell
+python -m pip install -r img01/requirements.txt
+python img01/generate_samples.py
+python -m unittest discover -s img01 -p 'test_*.py' -v
+```
+
+Ảnh vượt giới hạn byte và pixel được dựng trong test để repo không chứa file lớn.
+
+## IMG-02
+
+`image_processing.py` nhận ảnh đã chỉnh EXIF, tạo `thumbnail.jpg` cạnh dài tối đa 320 px và `detail.jpg` cạnh dài tối đa 1.200 px. Cả hai giữ tỷ lệ, không phóng to, JPEG chất lượng 85; PNG trong suốt được đặt trên nền trắng. Watermark chỉ có ở detail, dùng `watermark.png` dựng từ biểu tượng `src/main/resources/static/favicon.svg`, rộng 20% ảnh detail, lề 3% cạnh ngắn, opacity 75%. Tạo lại PNG bằng `python img01/render_watermark.py` nếu cần. Khi SVG thay đổi, cần đối chiếu lại bản PNG vì script dựng lại các hình và màu của bản hiện tại.
+
+## IMG-03
+
+`lambda_handler.py` xử lý S3 ObjectCreated cho `jobs/{jobId}/original`: chỉ nhận job PENDING có inputKey khớp, cập nhật có điều kiện thành PROCESSING và ghi `processingStartedAt`, đọc/kiểm tra ảnh, PUT cả hai ảnh riêng tư vào bucket output, sau đó mới cập nhật có điều kiện thành READY cùng metadata. Ảnh hỏng hoặc lỗi ghi ảnh chuyển FAILED và có mã lỗi. Event lặp, object khác bucket hoặc job đã đổi trạng thái được bỏ qua. Nếu backend đã đánh dấu timeout, Lambda không ghi READY muộn.
+
+AWS-02 đã đóng gói các file `input_validation.py`, `image_processing.py`, `lambda_handler.py`, `watermark.png` cùng dependencies trong `requirements-lambda.txt`; handler là `lambda_handler.lambda_handler`. Cấu hình môi trường `INPUT_BUCKET`, `OUTPUT_BUCKET`, `JOBS_TABLE`, role Lambda, timeout 60 giây và trigger S3 input được ghi tại [quy trình AWS-02–04](../aws02-04/van-hanh.md). Không ghi thông tin đăng nhập trong mã. AWS-04 đã nghiệm thu độc lập trên tài khoản thật.

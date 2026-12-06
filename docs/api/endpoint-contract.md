@@ -205,7 +205,7 @@ Mock chỉ phục vụ phát triển UI; không phải dữ liệu production v�
 - Cart, checkout và order nhận `variantId`, kể cả sản phẩm chỉ có variant mặc định.
 - Order item hiển thị snapshot lúc mua, không thay bằng dữ liệu catalog hiện tại.
 
-## AWS image jobs — BE-01 v1.2 (đề xuất)
+## AWS image jobs — BE-01 v1.3 (đặc tả)
 
 | Method | Path | Quyền | Kết quả |
 |---|---|---|---|

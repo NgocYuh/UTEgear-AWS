@@ -11,19 +11,19 @@ Mỗi dòng là một task trong kế hoạch v1.3. Người phụ trách cập 
 
 | Mã | Người phụ trách | Task | Giờ công | Phụ thuộc | Trạng thái | Ngày cập nhật | Kết quả, minh chứng hoặc vướng mắc |
 |---|---|---|---:|---|---|---|---|
-| BE-01 | TV1 (Sơn) | Chốt API, dữ liệu mẫu và luồng trạng thái | 2 | — | Chờ kiểm tra | 06/12/2026 | Hợp đồng và mock v1.2 bổ sung retry upload, phiên bản Apply và mã lỗi. Chờ review nhóm. [Nhật ký BE-01](reports/backend/progress-log.md#be-01-hợp-đồng-api-và-dữ-liệu-aws-image-jobs). |
+| BE-01 | TV1 (Sơn) | Chốt API, dữ liệu mẫu và luồng trạng thái | 2 | — | Chờ kiểm tra | 06/12/2026 | [PR #6](https://github.com/NgocYuh/UTEgear-AWS/pull/6) đã merge; Huy chốt thông số ảnh, giới hạn upload và job treo trong hợp đồng v1.3, chờ review/merge cập nhật. [Nhật ký BE-01](reports/backend/progress-log.md#be-01-hợp-đồng-api-và-dữ-liệu-aws-image-jobs). |
 | BE-02 | TV1 (Sơn) | Tạo tác vụ và upload ảnh lên S3 | 3 | BE-01, AWS-01 | Chưa làm | — | — |
 | BE-03 | TV1 (Sơn) | Đọc trạng thái và phục vụ ảnh xem trước | 2 | BE-01, AWS-01 | Chưa làm | — | — |
 | BE-04 | TV1 (Sơn) | Lưu và đọc ảnh đại diện đã áp dụng | 3 | BE-01 | Chưa làm | — | — |
 | BE-05 | TV1 (Sơn) | Kiểm thử tích hợp backend và hồi quy | 2 | BE-02–04, IMG-03 | Chưa làm | — | — |
-| AWS-01 | TV2 (Huy) | Dựng môi trường thử và quyền IAM | 3 | — | Chờ kiểm tra | 05/12/2026 | Hai bucket chặn public, DynamoDB Active; Lambda thử dùng role riêng đã đọc input, ghi output và cập nhật/đọc job thành công. [Kết quả](aws01-kiem-tra/ket-qua-test.json). Cần nhóm kiểm tra lại và chốt quyền/kết nối Spring Boot trên Render; thông tin đăng nhập CLI không phải cấu hình cho ứng dụng. |
-| AWS-02 | TV2 (Huy) | Đóng gói Lambda và nối trigger S3 | 3 | AWS-01, IMG-02 | Chưa làm | — | — |
-| AWS-03 | TV2 (Huy) | Bật CloudWatch và ghi quy trình vận hành | 2 | AWS-02 | Chưa làm | — | — |
-| AWS-04 | TV2 (Huy) | Chạy nghiệm thu độc lập trên AWS | 2 | AWS-02–03, IMG-03 | Chưa làm | — | — |
-| AWS-05 | TV2 (Huy) | Chuẩn bị sơ đồ và minh chứng hạ tầng | 2 | AWS-04 | Chưa làm | — | — |
-| IMG-01 | TV3 (Minh) | Chuẩn bị ảnh mẫu và kiểm tra đầu vào | 2 | — | Chưa làm | — | — |
-| IMG-02 | TV3 (Minh) | Tạo thumbnail và ảnh có watermark | 3 | IMG-01 | Chưa làm | — | — |
-| IMG-03 | TV3 (Minh) | Lưu đầu ra và cập nhật trạng thái | 3 | IMG-02, AWS-01 | Chưa làm | — | — |
+| AWS-01 | TV2 (Huy) | Dựng môi trường thử và quyền IAM | 3 | — | Hoàn thành | 06/12/2026 | Hai bucket chặn public, DynamoDB Active; role Lambda thử đã đọc/ghi S3 và cập nhật/đọc DynamoDB. [Bàn giao và kết quả](aws01-kiem-tra/ban-giao-aws01.md). Quyền và kết nối Spring Boot trên Render cần triển khai, kiểm thử tại BE-02/03; hiện chỉ có website Render cũ. |
+| AWS-02 | TV2 (Huy) | Đóng gói Lambda và nối trigger S3 | 3 | AWS-01, IMG-02 | Hoàn thành | 06/12/2026 | Lambda Python 3.12 Active, timeout 60 giây; trigger ObjectCreated từ bucket input đã chạy. [Cấu hình và vận hành](aws02-04/van-hanh.md). |
+| AWS-03 | TV2 (Huy) | Bật CloudWatch và ghi quy trình vận hành | 2 | AWS-02 | Hoàn thành | 06/12/2026 | Log group giữ 7 ngày; tra được log theo jobId READY/FAILED. [Quy trình vận hành](aws02-04/van-hanh.md). |
+| AWS-04 | TV2 (Huy) | Chạy nghiệm thu độc lập trên AWS | 2 | AWS-02–03, IMG-03 | Hoàn thành | 06/12/2026 | Ca JPEG: 2 output S3 + DynamoDB READY + log; ca ảnh hỏng: DynamoDB FAILED/INVALID_IMAGE, 0 output + log. [Kết quả AWS thật](aws02-04/ket-qua-nghiem-thu.json). Chưa bao gồm backend Render. |
+| AWS-05 | TV2 (Huy) | Chuẩn bị sơ đồ và minh chứng hạ tầng | 2 | AWS-04 | Hoàn thành | 06/12/2026 | Sơ đồ khớp cấu hình AWS đã đọc lại; có 3 ảnh minh chứng dựng từ AWS API, snapshot nguồn và kịch bản demo IAM/trigger/READY/FAILED. [Bộ minh chứng AWS-05](aws05/so-do-va-demo.md). |
+| IMG-01 | TV3 (Minh) | Chuẩn bị ảnh mẫu và kiểm tra đầu vào | 2 | — | Hoàn thành | 06/12/2026 | Có ảnh mẫu ngang, dọc, nhỏ, hỏng; kiểm tra định dạng, APNG, MIME, EXIF và giới hạn 4 MiB/25 triệu pixel. 5/5 test đạt. [Nhật ký IMG-01](reports/image/progress-log.md#img-01--ảnh-mẫu-và-kiểm-tra-đầu-vào). |
+| IMG-02 | TV3 (Minh) | Tạo thumbnail và ảnh có watermark | 3 | IMG-01 | Hoàn thành | 06/12/2026 | Hai JPEG đúng tỷ lệ, không phóng to; detail có watermark từ favicon, thumbnail không có. [Nhật ký IMG-02](reports/image/progress-log.md#img-02--thumbnail-và-ảnh-có-watermark). |
+| IMG-03 | TV3 (Minh) | Lưu đầu ra và cập nhật trạng thái | 3 | IMG-02, AWS-01 | Hoàn thành | 06/12/2026 | PUT đủ hai file mới READY, ảnh hỏng FAILED có mã lỗi; test cục bộ và AWS-04 đều đạt. [Nhật ký IMG-03](reports/image/progress-log.md#img-03--lưu-đầu-ra-và-cập-nhật-trạng-thái). |
 | IMG-04 | TV3 (Minh) | Kiểm thử và đo dung lượng ảnh | 2 | IMG-03, AWS-02 | Chưa làm | — | — |
 | IMG-05 | TV3 (Minh) | Bàn giao cấu hình ảnh và kịch bản demo | 2 | IMG-04 | Chưa làm | — | — |
 | FE-01 | TV4 (Hương) | Dựng form upload và trạng thái bằng mock | 2 | BE-01 | Chưa làm | — | — |

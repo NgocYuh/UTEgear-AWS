@@ -151,6 +151,6 @@ CheckoutQuoteResponse.fulfillmentStore là {id, name}. ID trong JSON mẫu
 Mã CN-<id> dùng ID thật. Thay đổi chi nhánh phải lấy quote mới; tồn kho luôn theo Store + ProductVariant.
 Task frontend phụ thuộc: CHECKOUT-BRANCH-FE-03.
 
-## AWS image jobs — BE-01 v1.2 (đề xuất)
+## AWS image jobs — BE-01 v1.3 (đặc tả)
 
-DynamoDB lưu trạng thái job và đăng ký upload duy nhất theo productId/Idempotency-Key, cùng fingerprint SHA-256. PostgreSQL lưu tham chiếu ảnh đã áp dụng và imageVersion theo sản phẩm. DTO bổ sung awsPrimaryImage để dùng thumbnail và detail, đồng thời giữ dữ liệu Cloudinary. Xem [mô hình chi tiết](aws-image-jobs-contract.md#3-dữ-liệu-dùng-chung) và [mock](mock/aws-image-jobs.json).
+DynamoDB lưu trạng thái job, `processingStartedAt` cho job xử lý và đăng ký upload duy nhất theo productId/Idempotency-Key, cùng fingerprint SHA-256. PostgreSQL lưu tham chiếu ảnh đã áp dụng và imageVersion theo sản phẩm. DTO bổ sung awsPrimaryImage để dùng thumbnail và detail, đồng thời giữ dữ liệu Cloudinary. Xem [mô hình chi tiết](aws-image-jobs-contract.md#3-dữ-liệu-dùng-chung) và [mock](mock/aws-image-jobs.json).

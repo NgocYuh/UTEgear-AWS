@@ -1,6 +1,6 @@
 # UTEGear — BE-01: Hợp đồng AWS image jobs
 
-Bản v1.2, ngày 06/12/2026. TV1 (Sơn) phụ trách theo kế hoạch cuối kỳ. Trạng thái đề xuất **Chờ kiểm tra**. Phạm vi gồm đặc tả API, mô hình dữ liệu và [mock JSON](mock/aws-image-jobs.json).
+Bản v1.3, ngày 06/12/2026. TV1 (Sơn) phụ trách theo kế hoạch cuối kỳ. Huy chốt thông số ảnh, giới hạn upload và quy tắc job treo cho triển khai; đây là hợp đồng thiết kế, chưa xác nhận hành vi đã chạy trên Render. Phạm vi gồm đặc tả API, mô hình dữ liệu và [mock JSON](mock/aws-image-jobs.json).
 
 ## 1. Luồng ảnh và quy ước
 
@@ -21,6 +21,14 @@ Base admin: `/api/admin/products/{productId}/aws-image-jobs`.
 | GET | `/api/products/{productId}/aws-images/{jobId}/{variant}` | variant là thumbnail hoặc detail | 200 ảnh nhị phân nếu sản phẩm ACTIVE và job đang được áp dụng. |
 
 GET trạng thái, preview và ảnh công khai trả `Cache-Control: no-store`. API admin đối chiếu job với sản phẩm ở URL. Job sai sản phẩm trả 404. Route public kiểm tra tham chiếu PostgreSQL, trả 404 khi chưa công bố, khi ảnh đã bị thay thế hoặc khi sản phẩm không ACTIVE. Preview dùng fetch có Bearer token, đọc blob rồi tạo URL tạm và giải phóng khi đóng hoặc thay ảnh. Không có route public cho ảnh gốc.
+
+### 2.0 Thông số ảnh và giới hạn upload đã chốt
+
+- Chấp nhận JPEG và PNG tĩnh; từ chối file rỗng, định dạng khác và PNG động (APNG). Backend kiểm tra MIME khai báo và dung lượng; Lambda xác minh byte thực tế, số frame và định dạng trước khi xử lý. Ảnh lỗi hoặc APNG bị từ chối với `INVALID_IMAGE` hoặc `UNSUPPORTED_FORMAT` tương ứng.
+- Tối đa **4 MiB = 4.194.304 byte/tệp** (được phép bằng đúng giới hạn) và **25.000.000 pixel** (rộng × cao, được phép bằng đúng giới hạn). Dung lượng vượt giới hạn trả `400 FILE_TOO_LARGE`; kích thước pixel vượt giới hạn trả job `FAILED` với `IMAGE_TOO_LARGE`.
+- Giới hạn request multipart tối thiểu **5 MiB = 5.242.880 byte** và file tối thiểu 4 MiB trong cấu hình backend, đồng thời kiểm tra riêng giới hạn file 4 MiB cho API AWS. Cấu hình hiện tại dùng chung `CLOUDINARY_MAX_FILE_SIZE` và mặc định 5MB cho cả file/request; BE-02 phải kiểm tra giá trị thực tế tại môi trường thử, xử lý phần phụ multipart, kiểm thử sát ngưỡng và giữ nguyên hành vi Cloudinary. Không khẳng định Render đã được kiểm tra.
+- Chỉnh hướng theo EXIF trước khi resize; giữ tỷ lệ, không phóng to. Cạnh dài thumbnail tối đa **320 px**, detail tối đa **1.200 px**. Cả hai xuất JPEG chất lượng **85**, chuyển PNG có alpha sang nền trắng. Thumbnail không watermark.
+- Detail đóng watermark bằng biểu tượng UTEGear hiện có `src/main/resources/static/favicon.svg`, chuẩn bị bản PNG trong suốt đóng gói cùng Lambda; rộng 20% chiều rộng ảnh detail, không quá kích thước ảnh, lề 3% cạnh ngắn, góc dưới phải, opacity 75%. Minh kiểm tra độ rõ trên ảnh nhỏ và ghi nhận kết quả; font/logo khác chỉ thay sau khi nhóm thống nhất.
 
 ### 2.1 Upload và retry
 
@@ -55,7 +63,15 @@ imageVersion thuộc sản phẩm và GET trả cả khi job đang xem chưa đ�
 | DynamoDB đăng ký upload | Bản ghi duy nhất theo productId/key, lưu fingerprint và jobId. Có thể dùng prefix cho item đăng ký trong cùng bảng. Ánh xạ và job được tạo cùng nhau. |
 | PostgreSQL | Bảng ứng viên product_aws_image gồm product_id BIGINT PK/FK, job_id UUID UNIQUE, thumbnail_key, detail_key, applied_at timestamptz, image_version BIGINT. |
 
-Spring Boot tạo PENDING, Lambda chuyển PENDING → PROCESSING khi job và inputKey khớp event. Chỉ ghi READY và metadata khi cả hai output đã ghi thành công. Ảnh hỏng hoặc lỗi cuối cùng chuyển PROCESSING → FAILED. Spring Boot có thể chuyển PENDING → FAILED theo quy tắc upload. Dùng cập nhật có điều kiện và không đưa READY/FAILED về trạng thái xử lý. Ghi log theo jobId, không công bố credential. TV2/TV3 xác nhận quy trình xử lý job treo.
+Spring Boot tạo PENDING, Lambda chuyển PENDING → PROCESSING khi job và inputKey khớp event. Chỉ ghi READY và metadata khi cả hai output đã ghi thành công. Ảnh hỏng hoặc lỗi cuối cùng chuyển PROCESSING → FAILED. Spring Boot có thể chuyển PENDING → FAILED theo quy tắc upload. Dùng cập nhật có điều kiện và không đưa READY/FAILED về trạng thái xử lý. Ghi log theo jobId, không công bố credential.
+
+### 3.1 Xử lý job treo đã chốt
+
+- Cấu hình Lambda xử lý ảnh timeout **60 giây**. Khi nhận event hợp lệ, chỉ một lần gọi được chuyển `PENDING → PROCESSING` bằng điều kiện; lưu `processingStartedAt` UTC bất biến. Event trùng khi job đã PROCESSING hoặc ở trạng thái cuối không khởi chạy thêm xử lý và không ghi đè kết quả.
+- Khi admin gọi GET trạng thái và thấy `PROCESSING` quá **5 phút** kể từ `processingStartedAt`, backend thử cập nhật có điều kiện: chỉ chuyển sang `FAILED`/`PROCESSING_TIMEOUT` nếu status vẫn là PROCESSING và `processingStartedAt` vẫn là giá trị đã đọc. Nếu điều kiện thất bại, đọc lại trạng thái hiện tại. Mốc 5 phút là chính sách của nhóm, không phải bảo đảm thời gian của AWS. Không có GET thì không tự chuyển; không yêu cầu scheduler trong phạm vi này.
+- Lambda chỉ ghi READY/FAILED khi status vẫn PROCESSING và `processingStartedAt` khớp lần đã nhận. Khi đã FAILED do timeout, kết quả muộn không được công bố hoặc áp dụng; output đã ghi dở có thể còn trong bucket riêng tư, không tự xóa. Người vận hành kiểm tra log theo jobId.
+- `PENDING` không tự đổi FAILED chỉ vì chờ quá 5 phút: S3/Lambda có thể giao event trễ và upload có thể chưa xác nhận. Sau 30 giây, giao diện hiện đang xử lý và cho kiểm tra lại. Với `UPLOAD_UNCERTAIN`, tiếp tục quy tắc retry cùng file/key ở mục 2.1; không tạo job mới cho đến khi kết quả upload được xác nhận. Với upload đã xác nhận nhưng chưa có event sau 5 phút, admin có thể kiểm tra log và chủ động tạo lượt tải mới với key mới; job cũ vẫn không tự áp dụng ảnh.
+- Khi `FAILED`, admin có thể chủ động tải lại bằng key mới. Cần kiểm thử timeout, hai GET đồng thời, READY cạnh tranh timeout, event đến lại và upload chưa rõ kết quả. Việc kiểm tra/thực thi thuộc BE-02/03, IMG-03 và AWS-04; các mốc chưa được đo thực tế.
 
 Đề xuất bổ sung awsPrimaryImage vào ProductDtos.Summary, ProductDtos.Detail và AdminDtos.ProductView. Giá trị null khi chưa có ảnh AWS đang dùng. Khi có, trả jobId, thumbnailUrl, detailUrl và appliedAt. Danh sách và ô nhỏ dùng thumbnail, ảnh chính dùng detail. Với sản phẩm INACTIVE từng áp dụng ảnh, AdminDtos.ProductView vẫn trả jobId và appliedAt, để thumbnailUrl/detailUrl là null và dùng jobId để xem preview có xác thực. Các trường Cloudinary tiếp tục phục vụ dữ liệu hiện hành.
 
@@ -76,11 +92,9 @@ Envelope theo ApiError gồm timestamp, status, code, message, path và fieldErr
 | 503 | SERVICE_UNAVAILABLE | — |
 | 503 | OUTPUT_UNAVAILABLE | Tùy chọn |
 
-GET job FAILED vẫn trả 200 với error.code. Các mã gồm INVALID_IMAGE, UNSUPPORTED_FORMAT, FILE_TOO_LARGE, IMAGE_TOO_LARGE, UPLOAD_FAILED, PROCESSING_FAILED và OUTPUT_WRITE_FAILED. [Mock JSON](mock/aws-image-jobs.json) minh họa upload, bốn trạng thái, ảnh đã áp dụng, preview, retry và các lỗi.
+GET job FAILED vẫn trả 200 với error.code. Các mã gồm INVALID_IMAGE, UNSUPPORTED_FORMAT, FILE_TOO_LARGE, IMAGE_TOO_LARGE, UPLOAD_FAILED, PROCESSING_FAILED, PROCESSING_TIMEOUT và OUTPUT_WRITE_FAILED. [Mock JSON](mock/aws-image-jobs.json) minh họa upload, bốn trạng thái, ảnh đã áp dụng, preview, retry và các lỗi.
 
-## 5. Nội dung cần nhóm xác nhận
+## 5. Bàn giao triển khai
 
-- Đề xuất dùng 320/1.200 px làm cạnh dài tối đa, giữ tỉ lệ, chỉnh EXIF và không phóng to. Thumbnail không watermark. Ảnh chi tiết có logo góc dưới phải. Đề xuất JPEG cho hai bản và nền trắng cho PNG trong suốt. TV3/TV4 xác nhận asset logo, chất lượng và cách xử lý ảnh động.
-- Giới hạn ứng viên 5 MiB/tệp và 25 MP. Repo mặc định 5MB cho cả file và multipart request. Kiểm tra giới hạn Render và phần phụ trội multipart ở BE-02 trước khi cam kết mức chạy thật.
-- TV2 xác nhận tên bucket/bảng, IAM và kết nối từ Render. Minh chứng AWS-01 hiện xác nhận phép thử quyền của Lambda.
-- BE-01 bàn giao hợp đồng và mock để review. Kiểm thử Spring Boot, AWS, migration và giao diện thuộc các task triển khai.
+- TV2 đã xác nhận bucket/bảng và thử role Lambda; quyền và kết nối backend trên Render vẫn thuộc AWS-01/BE-02.
+- TV1, TV3 và TV4 dùng thông số và hành vi đã chốt ở mục 2.0 và 3.1. Kiểm thử Spring Boot, AWS, migration, watermark và giao diện thuộc các task triển khai; cập nhật hợp đồng nếu kết quả thực tế yêu cầu thay đổi.

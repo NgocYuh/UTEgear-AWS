@@ -1,0 +1,300 @@
+{
+  "source": "Redacted summary of read-only AWS MCP call_boto3 responses",
+  "configuration": {
+    "observedAtUtc": "2026-12-06T15:09:56.764027+00:00",
+    "region": "ap-southeast-2",
+    "checks": [
+      {
+        "kind": "function",
+        "name": "IMAGE_PROCESSOR_REDACTED",
+        "arn": "arn:aws:lambda:ap-southeast-2:ACCOUNT_ID_REDACTED:function:IMAGE_PROCESSOR_REDACTED",
+        "state": "Active",
+        "lastUpdateStatus": "Successful",
+        "runtime": "python3.12",
+        "handler": "lambda_handler.lambda_handler",
+        "memoryMB": 512,
+        "timeoutSeconds": 60,
+        "architecture": [
+          "x86_64"
+        ],
+        "role": "arn:aws:iam::ACCOUNT_ID_REDACTED:role/LAMBDA_ROLE_REDACTED",
+        "codeSha256": "rp0dOHLRCas/bLwppI5ej3NCd5f6ZOyLcOh/DLYmahE=",
+        "variables": {
+          "JOBS_TABLE": "IMAGE_JOBS_TABLE_REDACTED",
+          "OUTPUT_BUCKET": "OUTPUT_BUCKET_REDACTED",
+          "INPUT_BUCKET": "INPUT_BUCKET_REDACTED"
+        }
+      },
+      {
+        "kind": "invokePolicy",
+        "statements": [
+          {
+            "Sid": "AllowS3InputBucketInvoke",
+            "Effect": "Allow",
+            "Principal": {
+              "Service": "s3.amazonaws.com"
+            },
+            "Action": "lambda:InvokeFunction",
+            "Resource": "arn:aws:lambda:ap-southeast-2:ACCOUNT_ID_REDACTED:function:IMAGE_PROCESSOR_REDACTED",
+            "Condition": {
+              "StringEquals": {
+                "AWS:SourceAccount": "ACCOUNT_ID_REDACTED"
+              },
+              "ArnLike": {
+                "AWS:SourceArn": "arn:aws:s3:::INPUT_BUCKET_REDACTED"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "kind": "notification",
+        "bucket": "INPUT_BUCKET_REDACTED",
+        "lambda": [
+          {
+            "Id": "IMAGE_PROCESSOR_REDACTED-object-created",
+            "LambdaFunctionArn": "arn:aws:lambda:ap-southeast-2:ACCOUNT_ID_REDACTED:function:IMAGE_PROCESSOR_REDACTED",
+            "Events": [
+              "s3:ObjectCreated:*"
+            ],
+            "Filter": {
+              "Key": {
+                "FilterRules": [
+                  {
+                    "Name": "Prefix",
+                    "Value": "jobs/"
+                  },
+                  {
+                    "Name": "Suffix",
+                    "Value": "/original"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "kind": "publicBlock",
+        "bucket": "INPUT_BUCKET_REDACTED",
+        "settings": {
+          "BlockPublicAcls": true,
+          "IgnorePublicAcls": true,
+          "BlockPublicPolicy": true,
+          "RestrictPublicBuckets": true
+        }
+      },
+      {
+        "kind": "publicBlock",
+        "bucket": "OUTPUT_BUCKET_REDACTED",
+        "settings": {
+          "BlockPublicAcls": true,
+          "IgnorePublicAcls": true,
+          "BlockPublicPolicy": true,
+          "RestrictPublicBuckets": true
+        }
+      },
+      {
+        "kind": "table",
+        "name": "IMAGE_JOBS_TABLE_REDACTED",
+        "arn": "arn:aws:dynamodb:ap-southeast-2:ACCOUNT_ID_REDACTED:table/IMAGE_JOBS_TABLE_REDACTED",
+        "status": "ACTIVE",
+        "keySchema": [
+          {
+            "AttributeName": "jobId",
+            "KeyType": "HASH"
+          }
+        ],
+        "attributeDefinitions": [
+          {
+            "AttributeName": "jobId",
+            "AttributeType": "S"
+          }
+        ],
+        "provisionedThroughput": {
+          "read": 1,
+          "write": 1
+        }
+      },
+      {
+        "kind": "role",
+        "name": "LAMBDA_ROLE_REDACTED",
+        "arn": "arn:aws:iam::ACCOUNT_ID_REDACTED:role/LAMBDA_ROLE_REDACTED",
+        "trust": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "inlineNames",
+        "names": [
+          "LAMBDA_POLICY_REDACTED"
+        ]
+      },
+      {
+        "kind": "managedPolicies",
+        "policies": [
+          {
+            "PolicyName": "AWSLambdaBasicExecutionRole",
+            "PolicyArn": "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+          }
+        ]
+      },
+      {
+        "kind": "logs",
+        "groups": [
+          {
+            "name": "/aws/lambda/IMAGE_PROCESSOR_REDACTED",
+            "retentionDays": 7
+          }
+        ]
+      }
+    ],
+    "inlinePolicy": {
+      "name": "LAMBDA_POLICY_REDACTED",
+      "document": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Sid": "ReadInputImages",
+            "Effect": "Allow",
+            "Action": "s3:GetObject",
+            "Resource": "arn:aws:s3:::INPUT_BUCKET_REDACTED/*"
+          },
+          {
+            "Sid": "WriteProcessedImages",
+            "Effect": "Allow",
+            "Action": "s3:PutObject",
+            "Resource": "arn:aws:s3:::OUTPUT_BUCKET_REDACTED/*"
+          },
+          {
+            "Sid": "UpdateImageJobs",
+            "Effect": "Allow",
+            "Action": [
+              "dynamodb:GetItem",
+              "dynamodb:UpdateItem"
+            ],
+            "Resource": "arn:aws:dynamodb:ap-southeast-2:ACCOUNT_ID_REDACTED:table/IMAGE_JOBS_TABLE_REDACTED"
+          }
+        ]
+      }
+    }
+  },
+  "acceptance": {
+    "observedAtUtc": "2026-12-06T15:10:19.034498+00:00",
+    "checks": [
+      {
+        "kind": "job",
+        "jobId": "JOB_READY_REDACTED",
+        "status": "READY",
+        "inputKey": "jobs/JOB_READY_REDACTED/original",
+        "outputKeys": {
+          "M": {
+            "detail": {
+              "S": "jobs/JOB_READY_REDACTED/detail.jpg"
+            },
+            "thumbnail": {
+              "S": "jobs/JOB_READY_REDACTED/thumbnail.jpg"
+            }
+          }
+        },
+        "outputs": {
+          "M": {
+            "detail": {
+              "M": {
+                "contentType": {
+                  "S": "image/jpeg"
+                },
+                "height": {
+                  "N": "360"
+                },
+                "sizeBytes": {
+                  "N": "9872"
+                },
+                "width": {
+                  "N": "640"
+                }
+              }
+            },
+            "thumbnail": {
+              "M": {
+                "contentType": {
+                  "S": "image/jpeg"
+                },
+                "height": {
+                  "N": "180"
+                },
+                "sizeBytes": {
+                  "N": "2857"
+                },
+                "width": {
+                  "N": "320"
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "kind": "job",
+        "jobId": "JOB_FAILED_REDACTED",
+        "status": "FAILED",
+        "errorCode": "INVALID_IMAGE",
+        "inputKey": "jobs/JOB_FAILED_REDACTED/original",
+        "outputs": {
+          "NULL": true
+        }
+      },
+      {
+        "kind": "s3object",
+        "key": "jobs/JOB_READY_REDACTED/thumbnail.jpg",
+        "bytes": 2857,
+        "contentType": "image/jpeg"
+      },
+      {
+        "kind": "s3object",
+        "key": "jobs/JOB_READY_REDACTED/detail.jpg",
+        "bytes": 9872,
+        "contentType": "image/jpeg"
+      },
+      {
+        "kind": "s3prefix",
+        "prefix": "jobs/JOB_FAILED_REDACTED/",
+        "count": 0
+      },
+      {
+        "kind": "outputNotification",
+        "lambda": []
+      },
+      {
+        "kind": "log",
+        "jobId": "JOB_READY_REDACTED",
+        "events": [
+          {
+            "message": "{'jobId': 'JOB_READY_REDACTED', 'result': 'READY'}\n",
+            "timestamp": 1796569363942
+          }
+        ]
+      },
+      {
+        "kind": "log",
+        "jobId": "JOB_FAILED_REDACTED",
+        "events": [
+          {
+            "message": "{'jobId': 'JOB_FAILED_REDACTED', 'result': 'FAILED', 'code': 'INVALID_IMAGE'}\n",
+            "timestamp": 1796569367284
+          }
+        ]
+      }
+    ]
+  },
+  "redaction": "Account ID, resource names, bucket names, job IDs and ARN targets replaced with placeholders before public commit"
+}
