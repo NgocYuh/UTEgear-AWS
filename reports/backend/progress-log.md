@@ -1568,3 +1568,12 @@ Cập nhật cùng một mục khi task đổi trạng thái. Task `BLOCKED` ph�
 - Vướng mắc: Không có blocker.
 - Bước tiếp theo: Tạo Pull Request và merge vào `main`.
 - Ngày hoàn tất: Chưa hoàn tất.
+
+## BE-01: Hợp đồng API và dữ liệu AWS image jobs
+
+- Trạng thái: bản nháp chờ nhóm kiểm tra, chưa có PR.
+- Phụ trách theo kế hoạch AWS: TV1 (Sơn).
+- Ngày cập nhật: 2026-12-06.
+- Đã làm: đề xuất hợp đồng v1.2, bổ sung khóa retry upload, phiên bản Apply, điều kiện ACTIVE và quy tắc details. [Hợp đồng](../../docs/api/aws-image-jobs-contract.md) và [mock](../../docs/api/mock/aws-image-jobs.json).
+- Kiểm tra: xác thực tĩnh JSON, bốn trạng thái, khóa retry, hai tình huống 503, ca Apply lặp và Apply xung đột. Chờ review chéo. Kiểm thử runtime thuộc các task triển khai.
+- Phần cần chốt khi review: mẫu cho TV4, key và mô hình dữ liệu với TV2/TV3, giới hạn upload thực tế trên Render ở BE-02.
