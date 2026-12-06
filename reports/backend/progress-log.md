@@ -1571,9 +1571,11 @@ Cập nhật cùng một mục khi task đổi trạng thái. Task `BLOCKED` ph�
 
 ## BE-01: Hợp đồng API và dữ liệu AWS image jobs
 
-- Trạng thái: bản nháp chờ nhóm kiểm tra, chưa có PR.
+- Trạng thái: `IN REVIEW` — PR đã merge, còn chờ nhóm kiểm tra và xác nhận hợp đồng.
 - Phụ trách theo kế hoạch AWS: TV1 (Sơn).
 - Ngày cập nhật: 2026-12-06.
 - Đã làm: đề xuất hợp đồng v1.2, bổ sung khóa retry upload, phiên bản Apply, điều kiện ACTIVE và quy tắc details. [Hợp đồng](../../docs/api/aws-image-jobs-contract.md) và [mock](../../docs/api/mock/aws-image-jobs.json).
 - Kiểm tra: xác thực tĩnh JSON, bốn trạng thái, khóa retry, hai tình huống 503, ca Apply lặp và Apply xung đột. Chờ review chéo. Kiểm thử runtime thuộc các task triển khai.
 - Phần cần chốt khi review: mẫu cho TV4, key và mô hình dữ liệu với TV2/TV3, giới hạn upload thực tế trên Render ở BE-02.
+- Đối chiếu ngày 2026-12-06: [PR #6](https://github.com/NgocYuh/UTEgear-AWS/pull/6) đã merge vào `main`, merge commit `c8a984e13f63d7494e58ed1cd250fbf53e122530`. Kiểm tra tĩnh JSON hợp lệ, đủ bốn trạng thái, upload retry giữ job, Apply lặp giữ phiên bản và thay ảnh tăng phiên bản. Chưa có xác nhận chéo về thông số ảnh, giới hạn upload, job treo và kết nối AWS từ Render; tiếp tục chờ nhóm review.
+- Cập nhật v1.3 ngày 2026-12-06 theo yêu cầu Huy: chốt ảnh tĩnh JPEG/PNG, file tối đa 4 MiB, 25 triệu pixel, đầu ra JPEG 320/1.200 px và watermark; chốt timeout Lambda 60 giây, xử lý PROCESSING quá 5 phút bằng cập nhật có điều kiện khi GET và quy tắc PENDING/upload chưa rõ. Đã bổ sung ví dụ PROCESSING_TIMEOUT. Cập nhật mới chờ review/merge; kiểm thử runtime, giới hạn Render và kết nối backend AWS thuộc task triển khai.
