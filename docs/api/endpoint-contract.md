@@ -204,3 +204,15 @@ Mock chỉ phục vụ phát triển UI; không phải dữ liệu production v�
 - Tồn kho dùng đồng thời `storeId + variantId`; không cập nhật chỉ bằng `productId`.
 - Cart, checkout và order nhận `variantId`, kể cả sản phẩm chỉ có variant mặc định.
 - Order item hiển thị snapshot lúc mua, không thay bằng dữ liệu catalog hiện tại.
+
+## AWS image jobs — BE-01 v1.2 (đề xuất)
+
+| Method | Path | Quyền | Kết quả |
+|---|---|---|---|
+| POST | `/api/admin/products/{productId}/aws-image-jobs` | ADMIN | 202, multipart file và Idempotency-Key |
+| GET | `/api/admin/products/{productId}/aws-image-jobs/{jobId}` | ADMIN | 200, trạng thái và imageVersion |
+| GET | `/api/admin/products/{productId}/aws-image-jobs/{jobId}/preview/{variant}` | ADMIN | 200 ảnh nếu READY |
+| POST | `/api/admin/products/{productId}/aws-image-jobs/{jobId}/apply` | ADMIN | 200 với expectedImageVersion hợp lệ, sản phẩm ACTIVE |
+| GET | `/api/products/{productId}/aws-images/{jobId}/{variant}` | PUBLIC | 200 với ảnh đã áp dụng của sản phẩm ACTIVE |
+
+Xem [hợp đồng](aws-image-jobs-contract.md) và [mock](mock/aws-image-jobs.json). Các endpoint đang ở giai đoạn đặc tả.

@@ -11,7 +11,7 @@ Mỗi dòng là một task trong kế hoạch v1.3. Người phụ trách cập 
 
 | Mã | Người phụ trách | Task | Giờ công | Phụ thuộc | Trạng thái | Ngày cập nhật | Kết quả, minh chứng hoặc vướng mắc |
 |---|---|---|---:|---|---|---|---|
-| BE-01 | TV1 (Sơn) | Chốt API, dữ liệu mẫu và luồng trạng thái | 2 | — | Chưa làm | — | — |
+| BE-01 | TV1 (Sơn) | Chốt API, dữ liệu mẫu và luồng trạng thái | 2 | — | Chờ kiểm tra | 06/12/2026 | Hợp đồng và mock v1.2 bổ sung retry upload, phiên bản Apply và mã lỗi. Chờ review nhóm. [Nhật ký BE-01](reports/backend/progress-log.md#be-01-hợp-đồng-api-và-dữ-liệu-aws-image-jobs). |
 | BE-02 | TV1 (Sơn) | Tạo tác vụ và upload ảnh lên S3 | 3 | BE-01, AWS-01 | Chưa làm | — | — |
 | BE-03 | TV1 (Sơn) | Đọc trạng thái và phục vụ ảnh xem trước | 2 | BE-01, AWS-01 | Chưa làm | — | — |
 | BE-04 | TV1 (Sơn) | Lưu và đọc ảnh đại diện đã áp dụng | 3 | BE-01 | Chưa làm | — | — |

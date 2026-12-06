@@ -1,0 +1,692 @@
+{
+  "version": "1.2",
+  "note": "Dữ liệu giả lập. Các phản hồi là snapshot độc lập. Phản hồi nhị phân chỉ mô tả header.",
+  "api": {
+    "upload": {
+      "method": "POST",
+      "path": "/api/admin/products/102/aws-image-jobs",
+      "httpStatus": 202,
+      "request": {
+        "contentType": "multipart/form-data",
+        "fileField": "file",
+        "exampleFilename": "mouse.jpg"
+      },
+      "headers": {
+        "Location": "/api/admin/products/102/aws-image-jobs/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01"
+      },
+      "body": {
+        "productId": 102,
+        "jobId": "9d1a0ca5-383e-42ad-8d6f-2dc75145ae01",
+        "status": "PENDING",
+        "statusUrl": "/api/admin/products/102/aws-image-jobs/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01"
+      },
+      "requestHeaders": {
+        "Idempotency-Key": "f5b11f53-11d2-48af-8db0-b44da0bf31b4"
+      }
+    },
+    "pending": {
+      "method": "GET",
+      "path": "/api/admin/products/102/aws-image-jobs/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01",
+      "httpStatus": 200,
+      "body": {
+        "productId": 102,
+        "jobId": "9d1a0ca5-383e-42ad-8d6f-2dc75145ae01",
+        "status": "PENDING",
+        "createdAt": "2026-12-04T01:00:00Z",
+        "updatedAt": "2026-12-04T01:00:00Z",
+        "input": {
+          "contentType": "image/jpeg",
+          "sizeBytes": 850000,
+          "width": null,
+          "height": null
+        },
+        "outputs": null,
+        "error": null,
+        "isApplied": false,
+        "imageVersion": 0
+      },
+      "headers": {
+        "Cache-Control": "no-store"
+      }
+    },
+    "processing": {
+      "method": "GET",
+      "path": "/api/admin/products/102/aws-image-jobs/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01",
+      "httpStatus": 200,
+      "body": {
+        "productId": 102,
+        "jobId": "9d1a0ca5-383e-42ad-8d6f-2dc75145ae01",
+        "status": "PROCESSING",
+        "createdAt": "2026-12-04T01:00:00Z",
+        "updatedAt": "2026-12-04T01:00:01Z",
+        "input": {
+          "contentType": "image/jpeg",
+          "sizeBytes": 850000,
+          "width": null,
+          "height": null
+        },
+        "outputs": null,
+        "error": null,
+        "isApplied": false,
+        "imageVersion": 0
+      },
+      "headers": {
+        "Cache-Control": "no-store"
+      }
+    },
+    "ready": {
+      "method": "GET",
+      "path": "/api/admin/products/102/aws-image-jobs/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01",
+      "httpStatus": 200,
+      "body": {
+        "productId": 102,
+        "jobId": "9d1a0ca5-383e-42ad-8d6f-2dc75145ae01",
+        "status": "READY",
+        "createdAt": "2026-12-04T01:00:00Z",
+        "updatedAt": "2026-12-04T01:00:03Z",
+        "input": {
+          "contentType": "image/jpeg",
+          "sizeBytes": 850000,
+          "width": 1600,
+          "height": 1200
+        },
+        "outputs": {
+          "thumbnail": {
+            "contentType": "image/jpeg",
+            "width": 320,
+            "height": 240,
+            "sizeBytes": 22000,
+            "previewUrl": "/api/admin/products/102/aws-image-jobs/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01/preview/thumbnail"
+          },
+          "detail": {
+            "contentType": "image/jpeg",
+            "width": 1200,
+            "height": 900,
+            "sizeBytes": 185000,
+            "previewUrl": "/api/admin/products/102/aws-image-jobs/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01/preview/detail"
+          }
+        },
+        "error": null,
+        "isApplied": false,
+        "imageVersion": 0
+      },
+      "headers": {
+        "Cache-Control": "no-store"
+      }
+    },
+    "failed": {
+      "method": "GET",
+      "path": "/api/admin/products/102/aws-image-jobs/c65210b5-20d7-44d5-986c-1b81aeec9b18",
+      "httpStatus": 200,
+      "body": {
+        "productId": 102,
+        "jobId": "c65210b5-20d7-44d5-986c-1b81aeec9b18",
+        "status": "FAILED",
+        "createdAt": "2026-12-04T01:00:00Z",
+        "updatedAt": "2026-12-04T01:00:03Z",
+        "input": {
+          "contentType": "image/jpeg",
+          "sizeBytes": 512,
+          "width": null,
+          "height": null
+        },
+        "outputs": null,
+        "error": {
+          "code": "INVALID_IMAGE",
+          "message": "Không thể đọc ảnh."
+        },
+        "isApplied": false,
+        "imageVersion": 0
+      },
+      "headers": {
+        "Cache-Control": "no-store"
+      }
+    },
+    "readyAfterApply": {
+      "method": "GET",
+      "path": "/api/admin/products/102/aws-image-jobs/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01",
+      "httpStatus": 200,
+      "body": {
+        "productId": 102,
+        "jobId": "9d1a0ca5-383e-42ad-8d6f-2dc75145ae01",
+        "status": "READY",
+        "createdAt": "2026-12-04T01:00:00Z",
+        "updatedAt": "2026-12-04T01:00:03Z",
+        "input": {
+          "contentType": "image/jpeg",
+          "sizeBytes": 850000,
+          "width": 1600,
+          "height": 1200
+        },
+        "outputs": {
+          "thumbnail": {
+            "contentType": "image/jpeg",
+            "width": 320,
+            "height": 240,
+            "sizeBytes": 22000,
+            "previewUrl": "/api/admin/products/102/aws-image-jobs/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01/preview/thumbnail"
+          },
+          "detail": {
+            "contentType": "image/jpeg",
+            "width": 1200,
+            "height": 900,
+            "sizeBytes": 185000,
+            "previewUrl": "/api/admin/products/102/aws-image-jobs/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01/preview/detail"
+          }
+        },
+        "error": null,
+        "isApplied": true,
+        "imageVersion": 1
+      },
+      "headers": {
+        "Cache-Control": "no-store"
+      }
+    },
+    "previewThumbnail": {
+      "method": "GET",
+      "path": "/api/admin/products/102/aws-image-jobs/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01/preview/thumbnail",
+      "httpStatus": 200,
+      "headers": {
+        "Content-Type": "image/jpeg",
+        "Cache-Control": "no-store"
+      },
+      "bodyType": "binary"
+    },
+    "previewDetail": {
+      "method": "GET",
+      "path": "/api/admin/products/102/aws-image-jobs/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01/preview/detail",
+      "httpStatus": 200,
+      "headers": {
+        "Content-Type": "image/jpeg",
+        "Cache-Control": "no-store"
+      },
+      "bodyType": "binary"
+    },
+    "apply": {
+      "method": "POST",
+      "path": "/api/admin/products/102/aws-image-jobs/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01/apply",
+      "httpStatus": 200,
+      "body": {
+        "productId": 102,
+        "jobId": "9d1a0ca5-383e-42ad-8d6f-2dc75145ae01",
+        "status": "READY",
+        "isApplied": true,
+        "appliedAt": "2026-12-04T01:00:10Z",
+        "thumbnailUrl": "/api/products/102/aws-images/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01/thumbnail",
+        "detailUrl": "/api/products/102/aws-images/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01/detail",
+        "imageVersion": 1
+      },
+      "request": {
+        "expectedImageVersion": 0
+      }
+    },
+    "applyRepeated": {
+      "method": "POST",
+      "path": "/api/admin/products/102/aws-image-jobs/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01/apply",
+      "httpStatus": 200,
+      "body": {
+        "productId": 102,
+        "jobId": "9d1a0ca5-383e-42ad-8d6f-2dc75145ae01",
+        "status": "READY",
+        "isApplied": true,
+        "appliedAt": "2026-12-04T01:00:10Z",
+        "thumbnailUrl": "/api/products/102/aws-images/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01/thumbnail",
+        "detailUrl": "/api/products/102/aws-images/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01/detail",
+        "imageVersion": 1
+      },
+      "request": {
+        "expectedImageVersion": 0
+      }
+    },
+    "publicThumbnail": {
+      "method": "GET",
+      "path": "/api/products/102/aws-images/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01/thumbnail",
+      "httpStatus": 200,
+      "headers": {
+        "Content-Type": "image/jpeg",
+        "Cache-Control": "no-store"
+      },
+      "bodyType": "binary"
+    },
+    "publicDetail": {
+      "method": "GET",
+      "path": "/api/products/102/aws-images/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01/detail",
+      "httpStatus": 200,
+      "headers": {
+        "Content-Type": "image/jpeg",
+        "Cache-Control": "no-store"
+      },
+      "bodyType": "binary"
+    },
+    "errors": {
+      "missingFile": {
+        "method": "POST",
+        "path": "/api/admin/products/102/aws-image-jobs",
+        "httpStatus": 400,
+        "body": {
+          "timestamp": "2026-12-04T01:00:11Z",
+          "status": 400,
+          "code": "INVALID_REQUEST",
+          "message": "Thiếu file.",
+          "path": "/api/admin/products/102/aws-image-jobs"
+        }
+      },
+      "tooLarge": {
+        "method": "POST",
+        "path": "/api/admin/products/102/aws-image-jobs",
+        "httpStatus": 400,
+        "body": {
+          "timestamp": "2026-12-04T01:00:11Z",
+          "status": 400,
+          "code": "FILE_TOO_LARGE",
+          "message": "File vượt giới hạn upload.",
+          "path": "/api/admin/products/102/aws-image-jobs"
+        }
+      },
+      "badFormat": {
+        "method": "POST",
+        "path": "/api/admin/products/102/aws-image-jobs",
+        "httpStatus": 415,
+        "body": {
+          "timestamp": "2026-12-04T01:00:11Z",
+          "status": 415,
+          "code": "UNSUPPORTED_FORMAT",
+          "message": "Chỉ hỗ trợ JPG/PNG.",
+          "path": "/api/admin/products/102/aws-image-jobs"
+        }
+      },
+      "notAuthenticated": {
+        "method": "GET",
+        "path": "/api/admin/products/102/aws-image-jobs/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01",
+        "httpStatus": 401,
+        "body": {
+          "timestamp": "2026-12-04T01:00:11Z",
+          "status": 401,
+          "code": "UNAUTHORIZED",
+          "message": "Cần đăng nhập.",
+          "path": "/api/admin/products/102/aws-image-jobs/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01"
+        }
+      },
+      "forbidden": {
+        "method": "GET",
+        "path": "/api/admin/products/102/aws-image-jobs/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01",
+        "httpStatus": 403,
+        "body": {
+          "timestamp": "2026-12-04T01:00:11Z",
+          "status": 403,
+          "code": "FORBIDDEN",
+          "message": "Không có quyền truy cập.",
+          "path": "/api/admin/products/102/aws-image-jobs/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01"
+        }
+      },
+      "wrongProduct": {
+        "method": "POST",
+        "path": "/api/admin/products/999/aws-image-jobs/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01/apply",
+        "httpStatus": 404,
+        "body": {
+          "timestamp": "2026-12-04T01:00:11Z",
+          "status": 404,
+          "code": "NOT_FOUND",
+          "message": "Không tìm thấy tài nguyên.",
+          "path": "/api/admin/products/999/aws-image-jobs/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01/apply"
+        }
+      },
+      "applyNotReady": {
+        "method": "POST",
+        "path": "/api/admin/products/102/aws-image-jobs/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01/apply",
+        "httpStatus": 409,
+        "body": {
+          "timestamp": "2026-12-04T01:00:11Z",
+          "status": 409,
+          "code": "JOB_NOT_READY",
+          "message": "Ảnh chưa xử lý xong.",
+          "path": "/api/admin/products/102/aws-image-jobs/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01/apply",
+          "details": {
+            "jobId": "9d1a0ca5-383e-42ad-8d6f-2dc75145ae01",
+            "statusUrl": "/api/admin/products/102/aws-image-jobs/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01"
+          }
+        }
+      },
+      "previewNotReady": {
+        "method": "GET",
+        "path": "/api/admin/products/102/aws-image-jobs/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01/preview/thumbnail",
+        "httpStatus": 409,
+        "body": {
+          "timestamp": "2026-12-04T01:00:11Z",
+          "status": 409,
+          "code": "JOB_NOT_READY",
+          "message": "Ảnh chưa xử lý xong.",
+          "path": "/api/admin/products/102/aws-image-jobs/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01/preview/thumbnail",
+          "details": {
+            "jobId": "9d1a0ca5-383e-42ad-8d6f-2dc75145ae01",
+            "statusUrl": "/api/admin/products/102/aws-image-jobs/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01"
+          }
+        }
+      },
+      "notPublished": {
+        "method": "GET",
+        "path": "/api/products/102/aws-images/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01/detail",
+        "httpStatus": 404,
+        "body": {
+          "timestamp": "2026-12-04T01:00:11Z",
+          "status": 404,
+          "code": "NOT_FOUND",
+          "message": "Không tìm thấy tài nguyên.",
+          "path": "/api/products/102/aws-images/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01/detail"
+        }
+      },
+      "uploadFailed": {
+        "method": "POST",
+        "path": "/api/admin/products/102/aws-image-jobs",
+        "httpStatus": 502,
+        "body": {
+          "timestamp": "2026-12-04T01:00:11Z",
+          "status": 502,
+          "code": "UPLOAD_FAILED",
+          "message": "Tải ảnh thất bại.",
+          "path": "/api/admin/products/102/aws-image-jobs",
+          "details": {
+            "jobId": "9d1a0ca5-383e-42ad-8d6f-2dc75145ae01",
+            "statusUrl": "/api/admin/products/102/aws-image-jobs/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01"
+          }
+        },
+        "requestHeaders": {
+          "Idempotency-Key": "f5b11f53-11d2-48af-8db0-b44da0bf31b4"
+        }
+      },
+      "uploadUncertain": {
+        "method": "POST",
+        "path": "/api/admin/products/102/aws-image-jobs",
+        "httpStatus": 503,
+        "body": {
+          "timestamp": "2026-12-04T01:00:11Z",
+          "status": 503,
+          "code": "UPLOAD_UNCERTAIN",
+          "message": "Chưa xác nhận kết quả tải ảnh. Kiểm tra tác vụ.",
+          "path": "/api/admin/products/102/aws-image-jobs",
+          "details": {
+            "jobId": "9d1a0ca5-383e-42ad-8d6f-2dc75145ae01",
+            "statusUrl": "/api/admin/products/102/aws-image-jobs/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01"
+          }
+        },
+        "requestHeaders": {
+          "Idempotency-Key": "f5b11f53-11d2-48af-8db0-b44da0bf31b4"
+        }
+      },
+      "outputUnavailable": {
+        "method": "POST",
+        "path": "/api/admin/products/102/aws-image-jobs/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01/apply",
+        "httpStatus": 503,
+        "body": {
+          "timestamp": "2026-12-04T01:00:11Z",
+          "status": 503,
+          "code": "OUTPUT_UNAVAILABLE",
+          "message": "Chưa truy cập được ảnh đã xử lý.",
+          "path": "/api/admin/products/102/aws-image-jobs/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01/apply",
+          "details": {
+            "jobId": "9d1a0ca5-383e-42ad-8d6f-2dc75145ae01",
+            "statusUrl": "/api/admin/products/102/aws-image-jobs/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01"
+          }
+        }
+      },
+      "uploadRegistrationUnknown": {
+        "method": "POST",
+        "path": "/api/admin/products/102/aws-image-jobs",
+        "httpStatus": 503,
+        "requestHeaders": {
+          "Idempotency-Key": "f5b11f53-11d2-48af-8db0-b44da0bf31b4"
+        },
+        "body": {
+          "timestamp": "2026-12-06T01:00:12Z",
+          "status": 503,
+          "code": "SERVICE_UNAVAILABLE",
+          "message": "Chưa xác nhận được tác vụ. Hãy thử lại với cùng mã yêu cầu.",
+          "path": "/api/admin/products/102/aws-image-jobs"
+        }
+      },
+      "invalidIdempotencyKey": {
+        "method": "POST",
+        "path": "/api/admin/products/102/aws-image-jobs",
+        "httpStatus": 400,
+        "body": {
+          "timestamp": "2026-12-06T01:00:12Z",
+          "status": 400,
+          "code": "INVALID_REQUEST",
+          "message": "Idempotency-Key phải là UUID v4.",
+          "path": "/api/admin/products/102/aws-image-jobs"
+        }
+      },
+      "idempotencyConflict": {
+        "method": "POST",
+        "path": "/api/admin/products/102/aws-image-jobs",
+        "httpStatus": 409,
+        "requestHeaders": {
+          "Idempotency-Key": "f5b11f53-11d2-48af-8db0-b44da0bf31b4"
+        },
+        "body": {
+          "timestamp": "2026-12-06T01:00:12Z",
+          "status": 409,
+          "code": "IDEMPOTENCY_KEY_CONFLICT",
+          "message": "Mã yêu cầu này đã được dùng cho một tệp khác.",
+          "path": "/api/admin/products/102/aws-image-jobs"
+        }
+      },
+      "productNotActive": {
+        "method": "POST",
+        "path": "/api/admin/products/102/aws-image-jobs/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01/apply",
+        "httpStatus": 409,
+        "request": {
+          "expectedImageVersion": 0
+        },
+        "body": {
+          "timestamp": "2026-12-06T01:00:12Z",
+          "status": 409,
+          "code": "PRODUCT_NOT_ACTIVE",
+          "message": "Chỉ áp dụng ảnh cho sản phẩm đang công khai.",
+          "path": "/api/admin/products/102/aws-image-jobs/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01/apply"
+        }
+      },
+      "imageVersionConflict": {
+        "method": "POST",
+        "path": "/api/admin/products/102/aws-image-jobs/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01/apply",
+        "httpStatus": 409,
+        "request": {
+          "expectedImageVersion": 0
+        },
+        "scenario": "A đã áp dụng ở phiên bản 1. B đã thay A ở phiên bản 2. Retry A bị từ chối.",
+        "body": {
+          "timestamp": "2026-12-06T01:00:12Z",
+          "status": 409,
+          "code": "IMAGE_VERSION_CONFLICT",
+          "message": "Ảnh đại diện đã thay đổi. Hãy tải lại trạng thái.",
+          "path": "/api/admin/products/102/aws-image-jobs/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01/apply"
+        }
+      },
+      "confirmedJobMissing": {
+        "method": "GET",
+        "path": "/api/admin/products/102/aws-image-jobs/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01",
+        "httpStatus": 404,
+        "body": {
+          "timestamp": "2026-12-06T01:00:12Z",
+          "status": 404,
+          "code": "NOT_FOUND",
+          "message": "Không tìm thấy tác vụ.",
+          "path": "/api/admin/products/102/aws-image-jobs/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01"
+        }
+      }
+    },
+    "uploadReplay": {
+      "method": "POST",
+      "path": "/api/admin/products/102/aws-image-jobs",
+      "httpStatus": 202,
+      "request": {
+        "contentType": "multipart/form-data",
+        "fileField": "file",
+        "exampleFilename": "mouse.jpg"
+      },
+      "headers": {
+        "Location": "/api/admin/products/102/aws-image-jobs/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01"
+      },
+      "body": {
+        "productId": 102,
+        "jobId": "9d1a0ca5-383e-42ad-8d6f-2dc75145ae01",
+        "status": "PENDING",
+        "statusUrl": "/api/admin/products/102/aws-image-jobs/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01"
+      },
+      "requestHeaders": {
+        "Idempotency-Key": "f5b11f53-11d2-48af-8db0-b44da0bf31b4"
+      },
+      "note": "Cùng sản phẩm, Idempotency-Key và byte ảnh. PUT đã được xác nhận."
+    },
+    "applyReplacement": {
+      "method": "POST",
+      "path": "/api/admin/products/102/aws-image-jobs/e12519db-d8b7-42be-84ea-1ad7c6768fcd/apply",
+      "httpStatus": 200,
+      "request": {
+        "expectedImageVersion": 1
+      },
+      "body": {
+        "productId": 102,
+        "jobId": "e12519db-d8b7-42be-84ea-1ad7c6768fcd",
+        "status": "READY",
+        "isApplied": true,
+        "appliedAt": "2026-12-04T01:00:11Z",
+        "thumbnailUrl": "/api/products/102/aws-images/e12519db-d8b7-42be-84ea-1ad7c6768fcd/thumbnail",
+        "detailUrl": "/api/products/102/aws-images/e12519db-d8b7-42be-84ea-1ad7c6768fcd/detail",
+        "imageVersion": 2
+      }
+    }
+  },
+  "dynamoDB": {
+    "pending": {
+      "productId": 102,
+      "jobId": "9d1a0ca5-383e-42ad-8d6f-2dc75145ae01",
+      "status": "PENDING",
+      "createdAt": "2026-12-04T01:00:00Z",
+      "updatedAt": "2026-12-04T01:00:00Z",
+      "input": {
+        "contentType": "image/jpeg",
+        "sizeBytes": 850000,
+        "width": null,
+        "height": null
+      },
+      "outputs": null,
+      "error": null,
+      "inputKey": "jobs/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01/original",
+      "outputKeys": null,
+      "uploadState": "REGISTERED"
+    },
+    "processing": {
+      "productId": 102,
+      "jobId": "9d1a0ca5-383e-42ad-8d6f-2dc75145ae01",
+      "status": "PROCESSING",
+      "createdAt": "2026-12-04T01:00:00Z",
+      "updatedAt": "2026-12-04T01:00:01Z",
+      "input": {
+        "contentType": "image/jpeg",
+        "sizeBytes": 850000,
+        "width": null,
+        "height": null
+      },
+      "outputs": null,
+      "error": null,
+      "inputKey": "jobs/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01/original",
+      "outputKeys": null,
+      "uploadState": "CONFIRMED"
+    },
+    "ready": {
+      "productId": 102,
+      "jobId": "9d1a0ca5-383e-42ad-8d6f-2dc75145ae01",
+      "status": "READY",
+      "createdAt": "2026-12-04T01:00:00Z",
+      "updatedAt": "2026-12-04T01:00:03Z",
+      "input": {
+        "contentType": "image/jpeg",
+        "sizeBytes": 850000,
+        "width": 1600,
+        "height": 1200
+      },
+      "outputs": {
+        "thumbnail": {
+          "contentType": "image/jpeg",
+          "width": 320,
+          "height": 240,
+          "sizeBytes": 22000
+        },
+        "detail": {
+          "contentType": "image/jpeg",
+          "width": 1200,
+          "height": 900,
+          "sizeBytes": 185000
+        }
+      },
+      "error": null,
+      "inputKey": "jobs/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01/original",
+      "outputKeys": {
+        "thumbnail": "jobs/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01/thumbnail.jpg",
+        "detail": "jobs/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01/detail.jpg"
+      },
+      "uploadState": "CONFIRMED"
+    },
+    "failed": {
+      "productId": 102,
+      "jobId": "c65210b5-20d7-44d5-986c-1b81aeec9b18",
+      "status": "FAILED",
+      "createdAt": "2026-12-04T01:00:00Z",
+      "updatedAt": "2026-12-04T01:00:03Z",
+      "input": {
+        "contentType": "image/jpeg",
+        "sizeBytes": 512,
+        "width": null,
+        "height": null
+      },
+      "outputs": null,
+      "error": {
+        "code": "INVALID_IMAGE",
+        "message": "Không thể đọc ảnh."
+      },
+      "inputKey": "jobs/c65210b5-20d7-44d5-986c-1b81aeec9b18/original",
+      "outputKeys": null,
+      "uploadState": "CONFIRMED"
+    }
+  },
+  "postgresApplied": {
+    "product_id": 102,
+    "job_id": "9d1a0ca5-383e-42ad-8d6f-2dc75145ae01",
+    "thumbnail_key": "jobs/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01/thumbnail.jpg",
+    "detail_key": "jobs/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01/detail.jpg",
+    "applied_at": "2026-12-04T01:00:10Z",
+    "image_version": 1
+  },
+  "catalogProjection": {
+    "note": "Chỉ là đoạn bổ sung DTO, không phải response đầy đủ.",
+    "withoutAws": {
+      "awsPrimaryImage": null
+    },
+    "withAws": {
+      "awsPrimaryImage": {
+        "jobId": "9d1a0ca5-383e-42ad-8d6f-2dc75145ae01",
+        "thumbnailUrl": "/api/products/102/aws-images/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01/thumbnail",
+        "detailUrl": "/api/products/102/aws-images/9d1a0ca5-383e-42ad-8d6f-2dc75145ae01/detail",
+        "appliedAt": "2026-12-04T01:00:10Z"
+      }
+    }
+  },
+  "uploadRegistration": {
+    "scope": {
+      "productId": 102,
+      "idempotencyKey": "f5b11f53-11d2-48af-8db0-b44da0bf31b4"
+    },
+    "fileSha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "jobId": "9d1a0ca5-383e-42ad-8d6f-2dc75145ae01"
+  },
+  "applyConcurrency": {
+    "sequence": [
+      "apply",
+      "applyReplacement",
+      "errors.imageVersionConflict"
+    ],
+    "currentJobId": "e12519db-d8b7-42be-84ea-1ad7c6768fcd",
+    "currentImageVersion": 2
+  }
+}
