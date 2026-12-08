@@ -10,10 +10,12 @@ UTEGear.MediaManager = {
             const el = root.querySelector('[data-media-status]'); el.textContent = message;
             el.classList.toggle('text-danger', error); root.setAttribute('aria-busy', String(busy));
         };
+        const notifyProduct = product => root.dispatchEvent(new CustomEvent('utegear:media-product-change', { detail: { product } }));
         const clear = () => {
             revision++; productId = null; select.replaceChildren(new Option('Chọn sản phẩm', ''));
             title.textContent = ''; host.replaceChildren(); upload.reset(); upload.hidden = true;
             controls.disabled = true; this.lastReceipt = null;
+            notifyProduct(null);
             status('Chỉ quản trị viên đã đăng nhập được quản lý ảnh.', true);
         };
         const validFile = (file, required = false) => {
@@ -73,13 +75,14 @@ UTEGear.MediaManager = {
         };
         const loadProduct = async id => {
             const current = ++revision;
-            if (!id) { productId = null; title.textContent = ''; host.replaceChildren(); upload.hidden = true; return; }
+            if (!id) { productId = null; title.textContent = ''; host.replaceChildren(); upload.hidden = true; notifyProduct(null); return; }
             const product = await UTEGear.API.get('/api/admin/products/' + UTEGear.Admin.id(id));
             if (current !== revision || !authorized()) return;
             productId = product.id; title.textContent = product.name; host.replaceChildren();
             product.images.forEach(image => host.append(row(image)));
             if (!product.images.length) host.append(V.node('p', 'Sản phẩm chưa có ảnh.'));
             upload.hidden = false;
+            notifyProduct(product);
         };
         const search = async query => {
             if (busy || !authorized()) return;
@@ -101,6 +104,7 @@ UTEGear.MediaManager = {
             if (busy || !authorized()) return;
             busy = true; controls.disabled = true; this.lastReceipt = null;
             productId = null; upload.reset(); upload.hidden = true; host.replaceChildren(); title.textContent = '';
+            notifyProduct(null);
             status('Đang tải ảnh…');
             try { await loadProduct(select.value); status(''); }
             catch (error) { status(error.message, true); }
