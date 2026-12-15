@@ -63,8 +63,8 @@ class PostgresqlMigrationRepositoryTest {
 
     @Test
     void flywayCreatesCoreSchemaAndPostgresqlIndexes() {
-        Integer migrationCount = jdbc.queryForObject(
-                "SELECT count(*) FROM flyway_schema_history WHERE success", Integer.class);
+        var versions = jdbc.queryForList(
+                "SELECT version FROM flyway_schema_history WHERE success", String.class);
         Integer jsonbColumns = jdbc.queryForObject("""
                 SELECT count(*) FROM information_schema.columns
                 WHERE table_schema = 'public' AND data_type = 'jsonb'
@@ -77,7 +77,7 @@ class PostgresqlMigrationRepositoryTest {
                                     'uk_product_images_one_primary')
                 """, Integer.class);
 
-        assertThat(migrationCount).isEqualTo(3);
+        assertThat(versions).contains("1", "2", "3", "4", "5", "6", "7");
         assertThat(jsonbColumns).isGreaterThanOrEqualTo(3);
         assertThat(partialIndexes).isEqualTo(3);
     }
