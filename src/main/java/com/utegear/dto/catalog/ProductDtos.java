@@ -4,11 +4,15 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.utegear.entity.Brand;
 import com.utegear.entity.Product;
 import com.utegear.entity.ProductImage;
+import com.utegear.entity.ProductStatus;
 import com.utegear.entity.ProductVariant;
+import com.utegear.media.aws.ProductAwsImage;
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import org.springframework.data.domain.Page;
 
 public final class ProductDtos {
@@ -19,6 +23,23 @@ public final class ProductDtos {
         static Image from(ProductImage image) {
             return new Image(image.getId(), image.getSecureUrl(), image.getAltText(),
                     image.isPrimary(), image.getSortOrder());
+        }
+    }
+
+    public record AwsPrimaryImage(UUID jobId, String thumbnailUrl, String detailUrl, Instant appliedAt) {
+        public static AwsPrimaryImage from(ProductAwsImage image, ProductStatus status) {
+            if (image == null || status == ProductStatus.DELETED) {
+                return null;
+            }
+            boolean active = status == ProductStatus.ACTIVE;
+            return new AwsPrimaryImage(image.getJobId(),
+                    active ? publicUrl(image.getProductId(), image.getJobId(), "thumbnail") : null,
+                    active ? publicUrl(image.getProductId(), image.getJobId(), "detail") : null,
+                    image.getAppliedAt());
+        }
+
+        public static String publicUrl(long productId, UUID jobId, String variant) {
+            return "/api/products/" + productId + "/aws-images/" + jobId + "/" + variant;
         }
     }
 
@@ -37,8 +58,8 @@ public final class ProductDtos {
             Long id, String name, String slug, CategorySummary category, BrandSummary brand,
             BigDecimal basePrice, BigDecimal salePrice, BigDecimal effectivePrice, Image primaryImage,
             Long defaultVariantId, int variantCount, long totalStock, boolean inStock,
-            List<Variant> variants) {
-        public static Summary from(Product product, Map<Long, Long> stockByVariant) {
+            List<Variant> variants, AwsPrimaryImage awsPrimaryImage) {
+        public static Summary from(Product product, Map<Long, Long> stockByVariant, ProductAwsImage image) {
             List<Variant> variants = product.getVariants().stream()
                     .filter(ProductVariant::isActive)
                     .map(variant -> Variant.from(variant, product.getEffectivePrice(), stockByVariant))
@@ -53,7 +74,8 @@ public final class ProductDtos {
                     CategorySummary.from(product.getCategory()),
                     brand == null ? null : BrandSummary.from(brand), product.getBasePrice(),
                     product.getSalePrice(), product.getEffectivePrice(), primaryImage, defaultVariantId,
-                    variants.size(), totalStock, totalStock > 0, variants);
+                    variants.size(), totalStock, totalStock > 0, variants,
+                    AwsPrimaryImage.from(image, product.getStatus()));
         }
     }
 
@@ -62,15 +84,15 @@ public final class ProductDtos {
             CategorySummary category, BrandSummary brand, BigDecimal basePrice, BigDecimal salePrice,
             BigDecimal effectivePrice, Long defaultVariantId, int variantCount, long totalStock,
             boolean inStock, List<Image> images, List<Variant> variants, OffsetDateTime createdAt,
-            OffsetDateTime updatedAt) {
-        public static Detail from(Product product, Map<Long, Long> stockByVariant) {
-            Summary summary = Summary.from(product, stockByVariant);
+            OffsetDateTime updatedAt, AwsPrimaryImage awsPrimaryImage) {
+        public static Detail from(Product product, Map<Long, Long> stockByVariant, ProductAwsImage image) {
+            Summary summary = Summary.from(product, stockByVariant, image);
             return new Detail(summary.id(), summary.name(), summary.slug(), product.getDescription(),
                     product.getSpecifications(), summary.category(), summary.brand(), summary.basePrice(),
                     summary.salePrice(), summary.effectivePrice(), summary.defaultVariantId(),
                     summary.variantCount(), summary.totalStock(), summary.inStock(),
                     product.getImages().stream().map(Image::from).toList(), summary.variants(),
-                    product.getCreatedAt(), product.getUpdatedAt());
+                    product.getCreatedAt(), product.getUpdatedAt(), summary.awsPrimaryImage());
         }
     }
 
@@ -85,9 +107,10 @@ public final class ProductDtos {
             return empty;
         }
 
-        public static ProductPage from(Page<Product> products, Map<Long, Long> stockByVariant) {
+        public static ProductPage from(Page<Product> products, Map<Long, Long> stockByVariant,
+                Map<Long, ProductAwsImage> awsImages) {
             return new ProductPage(products.getContent().stream()
-                    .map(product -> Summary.from(product, stockByVariant)).toList(),
+                    .map(product -> Summary.from(product, stockByVariant, awsImages.get(product.getId()))).toList(),
                     products.getNumber(), products.getSize(), products.getTotalElements(),
                     products.getTotalPages(), products.isFirst(), products.isLast(), products.isEmpty());
         }

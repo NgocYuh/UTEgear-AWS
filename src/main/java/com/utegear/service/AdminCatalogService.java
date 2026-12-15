@@ -9,6 +9,8 @@ import com.utegear.entity.Product;
 import com.utegear.entity.ProductStatus;
 import com.utegear.entity.ProductVariant;
 import com.utegear.exception.ApiException;
+import com.utegear.media.aws.ProductAwsImage;
+import com.utegear.media.aws.ProductAwsImageRepository;
 import com.utegear.repository.BrandRepository;
 import com.utegear.repository.CategoryRepository;
 import com.utegear.repository.ProductRepository;
@@ -37,18 +39,21 @@ public class AdminCatalogService {
     private final ProductRepository productRepository;
     private final ProductVariantRepository variantRepository;
     private final StoreInventoryRepository inventoryRepository;
+    private final ProductAwsImageRepository awsImageRepository;
 
     public AdminCatalogService(
             CategoryRepository categoryRepository,
             BrandRepository brandRepository,
             ProductRepository productRepository,
             ProductVariantRepository variantRepository,
-            StoreInventoryRepository inventoryRepository) {
+            StoreInventoryRepository inventoryRepository,
+            ProductAwsImageRepository awsImageRepository) {
         this.categoryRepository = categoryRepository;
         this.brandRepository = brandRepository;
         this.productRepository = productRepository;
         this.variantRepository = variantRepository;
         this.inventoryRepository = inventoryRepository;
+        this.awsImageRepository = awsImageRepository;
     }
 
     @Transactional(readOnly = true)
@@ -121,9 +126,11 @@ public class AdminCatalogService {
         Page<Product> products = productRepository.findAll(specification,
                 PageRequest.of(page, size, Sort.by("createdAt").descending()));
         Map<Long, Long> stock = stock(products.getContent());
+        Map<Long, ProductAwsImage> awsImages = awsImageRepository.forProducts(products.getContent());
         List<AdminDtos.ProductView> content = products.getContent().stream()
                 .map(product -> AdminDtos.ProductView.from(product, product.getVariants().stream()
-                        .map(ProductVariant::getId).mapToLong(id -> stock.getOrDefault(id, 0L)).sum()))
+                        .map(ProductVariant::getId).mapToLong(id -> stock.getOrDefault(id, 0L)).sum(),
+                        awsImages.get(product.getId())))
                 .toList();
         return new AdminDtos.ProductPage(content, products.getNumber(), products.getSize(),
                 products.getTotalElements(), products.getTotalPages(), products.isFirst(),
@@ -136,7 +143,7 @@ public class AdminCatalogService {
         Map<Long, Long> stock = stock(List.of(product));
         long totalStock = product.getVariants().stream().map(ProductVariant::getId)
                 .mapToLong(variantId -> stock.getOrDefault(variantId, 0L)).sum();
-        return AdminDtos.ProductView.from(product, totalStock);
+        return AdminDtos.ProductView.from(product, totalStock, awsImageRepository.findById(id).orElse(null));
     }
 
     @Transactional
@@ -153,7 +160,7 @@ public class AdminCatalogService {
         product.update(name, slug, product.getCategory(), product.getBrand(), normalize(request.description()),
                 request.basePrice(), request.salePrice(), request.status(), specifications(request.specifications()));
         product.addVariant(new ProductVariant(sku, request.optionValues(), true, BigDecimal.ZERO));
-        return AdminDtos.ProductView.from(saveProduct(product), 0);
+        return AdminDtos.ProductView.from(saveProduct(product), 0, null);
     }
 
     @Transactional

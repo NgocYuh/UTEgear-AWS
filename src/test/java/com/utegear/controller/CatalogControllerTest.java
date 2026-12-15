@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.utegear.exception.GlobalExceptionHandler;
+import com.utegear.media.aws.ProductAwsImageRepository;
 import com.utegear.repository.BrandRepository;
 import com.utegear.repository.CategoryRepository;
 import com.utegear.repository.ProductRepository;
@@ -34,7 +35,8 @@ class CatalogControllerTest {
         CatalogController controller = new CatalogController(
                 new CategoryService(mock(CategoryRepository.class)),
                 new BrandService(mock(BrandRepository.class)),
-                new ProductCatalogService(products, mock(StoreInventoryRepository.class)),
+                new ProductCatalogService(products, mock(StoreInventoryRepository.class),
+                        mock(ProductAwsImageRepository.class)),
                 new SwitchSoundService(products));
         mvc = MockMvcBuilders.standaloneSetup(controller)
                 .setControllerAdvice(new GlobalExceptionHandler())
