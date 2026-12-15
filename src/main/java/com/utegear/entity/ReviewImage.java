@@ -8,10 +8,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
 
 @Entity
 @Table(name = "review_images")
@@ -25,11 +23,8 @@ public class ReviewImage {
     @JoinColumn(name = "review_id", nullable = false)
     private Review review;
 
-    @Column(name = "image_url", nullable = false, length = 500)
+    @Column(name = "secure_url", nullable = false, length = 500)
     private String imageUrl;
-
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private OffsetDateTime createdAt;
 
     protected ReviewImage() {
     }
@@ -41,14 +36,10 @@ public class ReviewImage {
         this.imageUrl = imageUrl.trim();
     }
 
-    @PrePersist
-    void onCreate() {
-        createdAt = OffsetDateTime.now(ZoneOffset.UTC);
-    }
-
     public Long getId() { return id; }
     public Review getReview() { return review; }
     public String getImageUrl() { return imageUrl; }
-    public OffsetDateTime getCreatedAt() { return createdAt; }
+    // Review images are submitted with their parent and have no separate timestamp in Flyway V1.
+    public OffsetDateTime getCreatedAt() { return review.getCreatedAt(); }
 }
 
