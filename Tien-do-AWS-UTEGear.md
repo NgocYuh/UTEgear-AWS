@@ -11,8 +11,8 @@ Mỗi dòng là một task trong kế hoạch v1.3. Người phụ trách cập 
 
 | Mã | Người phụ trách | Task | Giờ công | Phụ thuộc | Trạng thái | Ngày cập nhật | Kết quả, minh chứng hoặc vướng mắc |
 |---|---|---|---:|---|---|---|---|
-| BE-01 | TV1 (Sơn) | Chốt API, dữ liệu mẫu và luồng trạng thái | 2 | — | Chờ kiểm tra | 06/12/2026 | [PR #6](https://github.com/NgocYuh/UTEgear-AWS/pull/6) đã merge; Huy chốt thông số ảnh, giới hạn upload và job treo trong hợp đồng v1.3, chờ review/merge cập nhật. [Nhật ký BE-01](reports/backend/progress-log.md#be-01-hợp-đồng-api-và-dữ-liệu-aws-image-jobs). |
-| BE-02 | TV1 (Sơn) | Tạo tác vụ và upload ảnh lên S3 | 3 | BE-01, AWS-01 | Chưa làm | — | — |
+| BE-01 | TV1 (Sơn) | Chốt API, dữ liệu mẫu và luồng trạng thái | 2 | — | Hoàn thành | 16/12/2026 | Hợp đồng và mock v1.3 đã merge qua [PR #6](https://github.com/NgocYuh/UTEgear-AWS/pull/6) và [PR #7](https://github.com/NgocYuh/UTEgear-AWS/pull/7) ngày 06/12. [Nhật ký BE-01](reports/backend/progress-log.md#be-01-hợp-đồng-api-và-dữ-liệu-aws-image-jobs). |
+| BE-02 | TV1 (Sơn) | Tạo tác vụ và upload ảnh lên S3 | 3 | BE-01, AWS-01 | Chờ kiểm tra | 10/12/2026 | Đã triển khai API ADMIN, đăng ký job trong DynamoDB và upload S3 có chống tạo trùng. Kiểm tra local đạt. Chờ môi trường Render thử và quyền AWS của Spring Boot để nghiệm thu. [Nhật ký BE-02](reports/backend/progress-log.md#be-02-tạo-tác-vụ-và-upload-ảnh-lên-s3). |
 | BE-03 | TV1 (Sơn) | Đọc trạng thái và phục vụ ảnh xem trước | 2 | BE-01, AWS-01 | Chưa làm | — | — |
 | BE-04 | TV1 (Sơn) | Lưu và đọc ảnh đại diện đã áp dụng | 3 | BE-01 | Chưa làm | — | — |
 | BE-05 | TV1 (Sơn) | Kiểm thử tích hợp backend và hồi quy | 2 | BE-02–04, IMG-03 | Chưa làm | — | — |
