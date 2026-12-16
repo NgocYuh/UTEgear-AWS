@@ -1571,7 +1571,7 @@ Cập nhật cùng một mục khi task đổi trạng thái. Task `BLOCKED` ph�
 
 ## BE-01: Hợp đồng API và dữ liệu AWS image jobs
 
-- Trạng thái: `IN REVIEW` — PR đã merge, còn chờ nhóm kiểm tra và xác nhận hợp đồng.
+- Trạng thái: `DONE` cho phần hợp đồng và mock đã merge.
 - Phụ trách theo kế hoạch AWS: TV1 (Sơn).
 - Ngày cập nhật: 2026-12-06.
 - Đã làm: đề xuất hợp đồng v1.2, bổ sung khóa retry upload, phiên bản Apply, điều kiện ACTIVE và quy tắc details. [Hợp đồng](../../docs/api/aws-image-jobs-contract.md) và [mock](../../docs/api/mock/aws-image-jobs.json).
@@ -1579,3 +1579,16 @@ Cập nhật cùng một mục khi task đổi trạng thái. Task `BLOCKED` ph�
 - Phần cần chốt khi review: mẫu cho TV4, key và mô hình dữ liệu với TV2/TV3, giới hạn upload thực tế trên Render ở BE-02.
 - Đối chiếu ngày 2026-12-06: [PR #6](https://github.com/NgocYuh/UTEgear-AWS/pull/6) đã merge vào `main`, merge commit `c8a984e13f63d7494e58ed1cd250fbf53e122530`. Kiểm tra tĩnh JSON hợp lệ, đủ bốn trạng thái, upload retry giữ job, Apply lặp giữ phiên bản và thay ảnh tăng phiên bản. Chưa có xác nhận chéo về thông số ảnh, giới hạn upload, job treo và kết nối AWS từ Render; tiếp tục chờ nhóm review.
 - Cập nhật v1.3 ngày 2026-12-06 theo yêu cầu Huy: chốt ảnh tĩnh JPEG/PNG, file tối đa 4 MiB, 25 triệu pixel, đầu ra JPEG 320/1.200 px và watermark; chốt timeout Lambda 60 giây, xử lý PROCESSING quá 5 phút bằng cập nhật có điều kiện khi GET và quy tắc PENDING/upload chưa rõ. Đã bổ sung ví dụ PROCESSING_TIMEOUT. Cập nhật mới chờ review/merge; kiểm thử runtime, giới hạn Render và kết nối backend AWS thuộc task triển khai.
+- Đối soát ngày 2026-12-10 khi bắt đầu BE-02: bản gốc đã merge qua [PR #6](https://github.com/NgocYuh/UTEgear-AWS/pull/6) (`c8a984e`), hợp đồng và mock v1.3 đã merge qua [PR #7](https://github.com/NgocYuh/UTEgear-AWS/pull/7) (`806e805`). Ngày hoàn tất phần tài liệu trên `main`: 2026-12-06.
+
+## BE-02: Tạo tác vụ và upload ảnh lên S3
+
+- Trạng thái: `IN REVIEW` — đã triển khai và kiểm thử local trên nhánh `codex/be-02-aws-image-upload`. Chờ review và nghiệm thu Render.
+- Phụ trách theo kế hoạch AWS: TV1 (Sơn).
+- Ngày cập nhật: 2026-12-10.
+- Phạm vi: POST multipart dành cho ADMIN, ràng buộc sản phẩm, JPEG/PNG tối đa 4 MiB, đăng ký job và idempotency bằng giao dịch DynamoDB, PUT có điều kiện vào S3 private. Phân biệt upload thất bại đã xác nhận với kết quả chưa rõ.
+- Kiểm thử ngày 2026-12-10: 17 test BE-02 đạt, gồm multipart qua HTTP thật trên Tomcat local, đúng 4 MiB và vượt một byte, JWT/ADMIN, lỗi 503, replay, PUT song song và định dạng request SDK. Toàn bộ Java suite có 326 test, 0 lỗi, 4 bỏ qua do Docker/PostgreSQL. Kiểm thử local thay S3/DynamoDB bằng mock. Request vượt trần multipart chung có thể bị Tomcat đóng kết nối trước khi tới endpoint, theo cấu hình hiện hữu.
+- Cấu hình thử: đặt `UTEGEAR_AWS_IMAGE_UPLOAD_ENABLED=true`, `UTEGEAR_AWS_IMAGE_UPLOAD_REGION`, `UTEGEAR_AWS_IMAGE_UPLOAD_TABLE` và `UTEGEAR_AWS_IMAGE_UPLOAD_BUCKET`. Feature mặc định tắt. AWS SDK dùng chuỗi xác thực chuẩn, gồm STS cho môi trường dùng web identity. Multipart phải cho phép ít nhất 4 MiB mỗi file và 5 MiB mỗi request. Giới hạn 4 MiB riêng được thực thi tại endpoint AWS.
+- Bàn giao cho Huy: giới hạn quyền Spring Boot trên đúng bảng DynamoDB (`GetItem`, `PutItem` cho hai bản ghi giao dịch, `UpdateItem`) và prefix input S3 `jobs/*/original` (`PutObject`, `GetObject` để xác minh HEAD). Kiểm tra năng lực ghi của bảng thử đối với giao dịch hai item. Quyền Render và tên tài nguyên thật do người phụ trách môi trường thử cấp. [Quyền giao dịch DynamoDB](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transaction-apis-iam.html) · [Quyền S3 theo API](https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-with-s3-policy-actions.html)
+- Nghiệm thu còn thiếu: triển khai nhánh lên Render thử đã thống nhất, gửi multipart với tài khoản ADMIN, đối chiếu HTTP 202, mã job trên DynamoDB và object S3 theo mã đó. Gửi lại cùng key/tệp để xác minh không sinh job hoặc object mới. Ghi kết quả đã che định danh.
+- 16/12/2026: Đã đối chiếu `origin/main` tại `806e805`. Đưa BE-02 lên nhánh riêng để review. Cần kiểm tra Render với tài nguyên thử do nhóm AWS bàn giao như trên.
