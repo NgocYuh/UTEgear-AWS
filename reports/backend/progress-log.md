@@ -1602,6 +1602,6 @@ Cập nhật cùng một mục khi task đổi trạng thái. Task `BLOCKED` ph�
 
 ## BE-04: Áp dụng ảnh sản phẩm
 
-- 16/12/2026 · `IN PROGRESS` · TV1 (Sơn) · `codex/be-04-aws-apply`. Kế thừa BE-03 local, chưa mở PR.
+- 16/12/2026 · `IN REVIEW` · TV1 (Sơn) · `codex/be-04-aws-apply`. Kế thừa BE-03.
 - Kiểm tra đủ hai JPEG trước khi đổi ảnh. Khóa dòng sản phẩm khi ghi, kiểm tra ACTIVE và phiên bản, giữ nguyên mốc áp dụng khi retry cùng job. Public GET chỉ đọc ảnh hiện hành của sản phẩm ACTIVE. DTO danh mục và admin bổ sung `awsPrimaryImage`, giữ ảnh Cloudinary, truy vấn theo lô cho danh sách.
 - Test DTO, service danh mục và upload đã đạt 36/36. Đối chiếu migration V7, xung đột đồng thời, API admin/public và hồi quy tại BE-05. Chờ kiểm tra tích hợp Render trước khi nghiệm thu.
