@@ -1583,7 +1583,7 @@ Cập nhật cùng một mục khi task đổi trạng thái. Task `BLOCKED` ph�
 
 ## BE-02: Tạo tác vụ và upload ảnh lên S3
 
-- Trạng thái: `IN PROGRESS` — đã triển khai và kiểm thử local trên nhánh `codex/be-02-aws-image-upload`. Chờ review và nghiệm thu Render.
+- Trạng thái: `IN REVIEW` — đã triển khai và kiểm thử local trên nhánh `codex/be-02-aws-image-upload`. Chờ review và nghiệm thu Render.
 - Phụ trách theo kế hoạch AWS: TV1 (Sơn).
 - Ngày cập nhật: 2026-12-10.
 - Phạm vi: POST multipart dành cho ADMIN, ràng buộc sản phẩm, JPEG/PNG tối đa 4 MiB, đăng ký job và idempotency bằng giao dịch DynamoDB, PUT có điều kiện vào S3 private. Phân biệt upload thất bại đã xác nhận với kết quả chưa rõ.
@@ -1591,4 +1591,4 @@ Cập nhật cùng một mục khi task đổi trạng thái. Task `BLOCKED` ph�
 - Cấu hình thử: đặt `UTEGEAR_AWS_IMAGE_UPLOAD_ENABLED=true`, `UTEGEAR_AWS_IMAGE_UPLOAD_REGION`, `UTEGEAR_AWS_IMAGE_UPLOAD_TABLE` và `UTEGEAR_AWS_IMAGE_UPLOAD_BUCKET`. Feature mặc định tắt. AWS SDK dùng chuỗi xác thực chuẩn, gồm STS cho môi trường dùng web identity. Multipart phải cho phép ít nhất 4 MiB mỗi file và 5 MiB mỗi request. Giới hạn 4 MiB riêng được thực thi tại endpoint AWS.
 - Bàn giao cho Huy: giới hạn quyền Spring Boot trên đúng bảng DynamoDB (`GetItem`, `PutItem` cho hai bản ghi giao dịch, `UpdateItem`) và prefix input S3 `jobs/*/original` (`PutObject`, `GetObject` để xác minh HEAD). Kiểm tra năng lực ghi của bảng thử đối với giao dịch hai item. Quyền Render và tên tài nguyên thật do người phụ trách môi trường thử cấp. [Quyền giao dịch DynamoDB](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transaction-apis-iam.html) · [Quyền S3 theo API](https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-with-s3-policy-actions.html)
 - Nghiệm thu còn thiếu: triển khai nhánh lên Render thử đã thống nhất, gửi multipart với tài khoản ADMIN, đối chiếu HTTP 202, mã job trên DynamoDB và object S3 theo mã đó. Gửi lại cùng key/tệp để xác minh không sinh job hoặc object mới. Ghi kết quả đã che định danh.
-- 16/12/2026: Đã đối chiếu `origin/main` tại `806e805`. Giữ BE-02 trên nhánh local, chưa mở PR. Cần kiểm tra Render với tài nguyên thử do nhóm AWS bàn giao như trên.
+- 16/12/2026: Đã đối chiếu `origin/main` tại `806e805`. Đưa BE-02 lên nhánh riêng để review. Cần kiểm tra Render với tài nguyên thử do nhóm AWS bàn giao như trên.
