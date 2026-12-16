@@ -1608,7 +1608,7 @@ Cập nhật cùng một mục khi task đổi trạng thái. Task `BLOCKED` ph�
 
 ## BE-05: Kiểm thử tích hợp và hồi quy
 
-- 16/12/2026 · `IN PROGRESS` · TV1 (Sơn) · `codex/be-05-aws-integration`, kế thừa BE-02 `cf3dd14`, BE-03 `37fb2e3` và BE-04 `ac73b2b`. Các nhánh chỉ ở local, chưa push, chưa có PR.
+- 16/12/2026 · `IN REVIEW` · TV1 (Sơn) · `codex/be-05-aws-integration`, kế thừa BE-02 `758ef58`, BE-03 `66ef2fc` và BE-04 `3025445`. Các PR nối tiếp nhau, chờ review và nghiệm thu.
 - `mvnw.cmd -B clean verify` với JDK 21 thành công. Maven ghi nhận 339 test, 335 đạt, 0 lỗi, 4 bỏ qua do thiếu Docker. Trong đó cả 27 test AWS backend đạt. Chạy riêng 13 test Python trong `img01` đều đạt.
 - Đã chạy bù 4/4 ca của PostgresqlMigrationRepositoryTest trên một cụm PostgreSQL 18.6 tạm. Bản sao thử thay phần khởi tạo Testcontainers PostgreSQL 16 bằng kết nối localhost, giữ nguyên mã kiểm tra, Flyway và Hibernate validate. Cả 4 ca đạt.
 - Chạy [AwsImageFlowTest](../../src/test/java/com/utegear/media/aws/AwsImageFlowTest.java) với PostgreSQL 18.6 tạm trên localhost. Flyway chạy từ V1 tới V7, Hibernate `validate` thành công, 7/7 test đạt. Để khởi động được với schema Flyway, sửa ánh xạ cũ của ReviewImage sang secure_url, dùng mốc tạo của review thay cho cột created_at không tồn tại trên review_images. Chưa nghiệm thu nghiệp vụ ghi ảnh đánh giá.
