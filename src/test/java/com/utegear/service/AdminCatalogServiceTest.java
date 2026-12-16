@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.utegear.dto.admin.AdminDtos;
 import com.utegear.entity.ProductStatus;
 import com.utegear.exception.ApiException;
+import com.utegear.media.aws.ProductAwsImageRepository;
 import com.utegear.repository.BrandRepository;
 import com.utegear.repository.CategoryRepository;
 import com.utegear.repository.ProductRepository;
@@ -26,7 +27,7 @@ class AdminCatalogServiceTest {
         service = new AdminCatalogService(
                 mock(CategoryRepository.class), mock(BrandRepository.class),
                 mock(ProductRepository.class), mock(ProductVariantRepository.class),
-                mock(StoreInventoryRepository.class));
+                mock(StoreInventoryRepository.class), mock(ProductAwsImageRepository.class));
     }
 
     @Test

@@ -1,6 +1,7 @@
 package com.utegear.dto.admin;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.utegear.dto.catalog.ProductDtos.AwsPrimaryImage;
 import com.utegear.entity.Brand;
 import com.utegear.entity.Category;
 import com.utegear.entity.Coupon;
@@ -11,6 +12,7 @@ import com.utegear.entity.ProductStatus;
 import com.utegear.entity.ProductVariant;
 import com.utegear.entity.StoreInventory;
 import com.utegear.entity.User;
+import com.utegear.media.aws.ProductAwsImage;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Max;
@@ -92,8 +94,9 @@ public final class AdminDtos {
             List<ProductImageView> images,
             JsonNode specifications,
             int variantCount,
-            long totalStock) {
-        public static ProductView from(Product product, long totalStock) {
+            long totalStock,
+            AwsPrimaryImage awsPrimaryImage) {
+        public static ProductView from(Product product, long totalStock, ProductAwsImage image) {
             ProductVariant defaultVariant = product.getVariants().stream()
                     .filter(ProductVariant::isDefault)
                     .findFirst()
@@ -109,7 +112,8 @@ public final class AdminDtos {
                     defaultVariant == null ? Map.of() : defaultVariant.getOptionValues(),
                     product.getVariants().stream().map(ProductVariantView::from).toList(),
                     product.getImages().stream().map(ProductImageView::from).toList(),
-                    product.getSpecifications(), product.getVariants().size(), totalStock);
+                    product.getSpecifications(), product.getVariants().size(), totalStock,
+                    AwsPrimaryImage.from(image, product.getStatus()));
         }
     }
 
