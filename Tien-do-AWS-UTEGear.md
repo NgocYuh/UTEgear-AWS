@@ -27,7 +27,7 @@ Mỗi dòng là một task trong kế hoạch v1.3. Người phụ trách cập 
 | IMG-04 | TV3 (Minh) | Kiểm thử và đo dung lượng ảnh | 2 | IMG-03, AWS-02 | Chưa làm | — | — |
 | IMG-05 | TV3 (Minh) | Bàn giao cấu hình ảnh và kịch bản demo | 2 | IMG-04 | Chưa làm | — | — |
 | FE-01 | TV4 (Hương) | Dựng form upload và trạng thái bằng mock | 2 | BE-01 | Chờ kiểm tra | 09/12/2026 | Đã dựng form upload AWS, 4 trạng thái PENDING/PROCESSING/READY/FAILED, polling 2s/30s, nút Kiểm tra lại, xem trước Blob URL và mock BE-01 v1.3 trong `list.html` + `aws-image-jobs.js`; giữ nguyên Cloudinary. 87/87 JS test đạt (`aws-image-jobs.test.mjs`). [Nhật ký FE-01](reports/frontend/progress-log.md#fe-01-dựng-form-upload-và-trạng-thái-ảnh-aws-bằng-mock). |
-| FE-02 | TV4 (Hương) | Nối upload, xem trước và Áp dụng ảnh | 3 | FE-01, BE-02–04 | Chưa làm | — | — |
+| FE-02 | TV4 (Hương) | Nối upload, xem trước và Áp dụng ảnh | 3 | FE-01, BE-02–04 | Chờ kiểm tra | 18/12/2026 | Đã chuyển `/admin/products` sang chế độ `live` nối BE-02–04, bổ sung refresh JWT khi tải preview, retry giữ `Idempotency-Key` khi mất mạng và xem ảnh AWS hiện có của sản phẩm `INACTIVE`. 11/11 test `aws-image-jobs.test.mjs` đạt. Chờ Render bật AWS thật để nghiệm thu. [Nhật ký FE-02](reports/frontend/progress-log.md#fe-02-nối-upload-xem-trước-và-áp-dụng-ảnh-với-api-thật). |
 | FE-03 | TV4 (Hương) | Hiển thị thumbnail và ảnh chi tiết | 3 | BE-04 | Chưa làm | — | — |
 | FE-04 | TV4 (Hương) | Kiểm thử toàn luồng tại trình duyệt | 2 | FE-02–03, BE-05, AWS-04 | Chưa làm | — | — |
 | FE-05 | TV4 (Hương) | Điều phối demo và bàn giao phần giao diện | 2 | FE-04 | Chưa làm | — | — |
