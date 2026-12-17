@@ -77,7 +77,7 @@ UTEGear.Autocomplete = {
             const priceHtml = UTEGear.Utils.formatPrice(item.effectivePrice);
             html += `
                 <a href="/products/${UTEGear.Cart.id(item.id)}" class="autocomplete-item">
-                    <img src="${UTEGear.Utils.safeImage(item.primaryImage?.secureUrl)}" class="autocomplete-item-img" alt="${UTEGear.Utils.escapeHtml(item.name).replaceAll('"', '&quot;')}" onerror="this.src='/images/placeholder.svg'">
+                    <img src="${UTEGear.Utils.safeImage(item.awsPrimaryImage?.thumbnailUrl || item.primaryImage?.secureUrl)}" class="autocomplete-item-img" alt="${UTEGear.Utils.escapeHtml(item.name).replaceAll('"', '&quot;')}" onerror="this.src='/images/placeholder.svg'">
                     <div>
                         <div class="autocomplete-item-name">${UTEGear.Utils.escapeHtml(item.name)}</div>
                         <div class="text-muted" style="font-size: 0.75rem;">${item.brand ? UTEGear.Utils.escapeHtml(item.brand.name) : 'UTEGear'}</div>

@@ -193,7 +193,7 @@ async function quickView(productId) {
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng xem nhanh"></button></div>
             <div class="modal-body">
                 <div class="row">
-                    <div class="col-md-6"><img src="${UTEGear.Utils.safeImage(product.images?.find(image => image.primary)?.secureUrl || product.images?.[0]?.secureUrl)}" class="img-fluid rounded" alt="${escapeHtml(product.name)}"></div>
+                    <div class="col-md-6"><img src="${UTEGear.Utils.safeImage(product.awsPrimaryImage?.detailUrl || product.awsPrimaryImage?.thumbnailUrl || product.images?.find(image => image.primary)?.secureUrl || product.images?.[0]?.secureUrl)}" class="img-fluid rounded" alt="${escapeHtml(product.name)}"></div>
                     <div class="col-md-6">
                         <div class="product-detail-price"><span class="price current">${formatPrice(product.effectivePrice)}</span></div>
                         <p class="text-muted">${escapeHtml(product.description || '')}</p>

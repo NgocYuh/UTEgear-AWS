@@ -1,5 +1,26 @@
 # Nhật ký tiến độ Frontend
 
+## FE-03: Hiển thị thumbnail và ảnh chi tiết có watermark trên storefront
+
+- Trạng thái: `IN REVIEW` (đã triển khai đầy đủ hiển thị `awsPrimaryImage` theo BE-04 và kiểm thử cục bộ; chờ review/merge và kiểm chứng trình duyệt với ảnh AWS thật ở `FE-04`).
+- Branch: `feat/fe-03-aws-storefront-images` (kế thừa `feat/fe-02-aws-image-live`).
+- Phụ trách theo kế hoạch AWS: TV4 (Hương).
+- Ngày cập nhật: 2026-12-18.
+- Phạm vi: `src/main/resources/templates/fragments/product-card.html`, `src/main/resources/templates/product-detail.html`, `src/main/resources/static/js/main.js`, `src/main/resources/static/js/components/autocomplete.js`, `src/main/resources/static/js/domain/views.js`, `tests/frontend/aws-storefront-images.test.mjs`.
+- Đã làm:
+  - Cập nhật thẻ sản phẩm `fragments/product-card.html` (áp dụng chung cho trang chủ, `/products`, `/search`, chi tiết chi nhánh): ưu tiên hiển thị `p.awsPrimaryImage.thumbnailUrl` (bản ≤ 320 px), fallback về `p.primaryImage.secureUrl` (Cloudinary) và `/images/placeholder.svg`.
+  - Cập nhật trang chi tiết `product-detail.html`:
+    - Ảnh chính `#mainProductImage` ưu tiên `product.awsPrimaryImage.detailUrl` (bản ≤ 1.200 px có watermark UTEGear), fallback về Cloudinary khi sản phẩm chưa áp dụng ảnh AWS.
+    - Thanh ô ảnh nhỏ `.product-detail-thumbnails` bổ sung ô đầu tiên cho ảnh AWS dùng `thumbnailUrl` làm ảnh nhỏ và `data-gallery-url` trỏ tới `detailUrl`, giữ nguyên danh sách ảnh Cloudinary phía sau.
+  - Đồng bộ ưu tiên `awsPrimaryImage` kèm fallback Cloudinary tại Quick View (`main.js`), gợi ý tìm kiếm (`autocomplete.js`), giỏ hàng và danh sách yêu thích (`views.js`).
+- Kiểm thử:
+  - `node --check` trên `main.js`, `autocomplete.js`, `views.js`: `PASS`.
+  - `node --test tests/frontend/*.test.mjs`: **94/94 PASS** (gồm 5 test mới trong `tests/frontend/aws-storefront-images.test.mjs` cho thẻ sản phẩm, trang chi tiết, Quick View, autocomplete, wishlist và fallback Cloudinary).
+- Vướng mắc hoặc phần còn thiếu:
+  - Cần kiểm chứng trực quan cùng ảnh AWS thật trên Render tại `FE-04`.
+- Bước tiếp theo:
+  - Chuẩn bị bộ tài liệu điều phối demo & bàn giao (`FE-05`), sau đó chạy kiểm thử trình duyệt (`FE-04`) khi Render bật cấu hình AWS thật.
+
 ## FE-02: Nối upload, xem trước và Áp dụng ảnh với API thật
 
 - Trạng thái: `IN REVIEW` (đã hoàn thiện kết nối live API `BE-02`–`BE-04` và kiểm thử cục bộ; chờ môi trường Render bật cấu hình AWS thật để nghiệm thu toàn luồng).
