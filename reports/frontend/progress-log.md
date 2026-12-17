@@ -1,5 +1,23 @@
 # Nhật ký tiến độ Frontend
 
+## FE-05: Điều phối demo và bàn giao phần giao diện
+
+- Trạng thái: `IN PROGRESS` (đã hoàn tất checklist trình duyệt, kịch bản chuyển người 6 phút, bảng file/hàm bàn giao, câu hỏi vấn đáp và biểu mẫu `FE-04`; còn quay clip dự phòng sau khi chạy xong `FE-04` trên Render bật AWS thật).
+- Branch: `docs/fe-05-aws-demo-handoff` (kế thừa `feat/fe-03-aws-storefront-images`).
+- Phụ trách theo kế hoạch AWS: TV4 (Hương).
+- Ngày cập nhật: 2026-12-18.
+- Phạm vi: `docs/frontend/aws-image-demo-and-handoff.md`, `Tien-do-AWS-UTEGear.md`, `reports/frontend/progress-log.md`.
+- Đã làm:
+  - Soạn bộ tài liệu bàn giao và điều phối demo tại [docs/frontend/aws-image-demo-and-handoff.md](../../docs/frontend/aws-image-demo-and-handoff.md): bảng đối chiếu file/hàm `FE-01`–`FE-03`, checklist trình duyệt trước 15 phút, kịch bản demo 6 phút phân rõ nhịp chuyển giữa TV1–TV4, biểu mẫu ghi minh chứng `FE-04` (T01–T04), câu hỏi vấn đáp trọng tâm và gợi ý bài sửa nhỏ trực tiếp.
+- Kiểm thử tổng hợp sau khi hoàn thiện `FE-02` + `FE-03` + `FE-05`:
+  - `git diff --check`: `PASS`.
+  - `node --test tests/frontend/*.test.mjs`: **94/94 PASS**.
+  - `.\mvnw.cmd -B --no-transfer-progress clean verify "-DargLine=-Dnet.bytebuddy.experimental=true"`: **BUILD SUCCESS** (339 tests run, 0 failures, 0 errors, 4 skipped Docker/PostgreSQL local).
+- Vướng mắc hoặc phần còn thiếu:
+  - `FE-04` và phần quay clip dự phòng của `FE-05` đang chờ TV1 (Sơn) và TV2 (Huy) bật môi trường Render thử kèm quyền IAM AWS thật cho Spring Boot.
+- Bước tiếp theo:
+  - Khi Render thử chạy thật với AWS, thực hiện `FE-04` (chụp minh chứng T01–T04), quay clip dự phòng và hoàn tất `FE-05`.
+
 ## FE-03: Hiển thị thumbnail và ảnh chi tiết có watermark trên storefront
 
 - Trạng thái: `IN REVIEW` (đã triển khai đầy đủ hiển thị `awsPrimaryImage` theo BE-04 và kiểm thử cục bộ; chờ review/merge và kiểm chứng trình duyệt với ảnh AWS thật ở `FE-04`).
