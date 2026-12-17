@@ -26,7 +26,7 @@ Mỗi dòng là một task trong kế hoạch v1.3. Người phụ trách cập 
 | IMG-03 | TV3 (Minh) | Lưu đầu ra và cập nhật trạng thái | 3 | IMG-02, AWS-01 | Hoàn thành | 06/12/2026 | PUT đủ hai file mới READY, ảnh hỏng FAILED có mã lỗi; test cục bộ và AWS-04 đều đạt. [Nhật ký IMG-03](reports/image/progress-log.md#img-03--lưu-đầu-ra-và-cập-nhật-trạng-thái). |
 | IMG-04 | TV3 (Minh) | Kiểm thử và đo dung lượng ảnh | 2 | IMG-03, AWS-02 | Chưa làm | — | — |
 | IMG-05 | TV3 (Minh) | Bàn giao cấu hình ảnh và kịch bản demo | 2 | IMG-04 | Chưa làm | — | — |
-| FE-01 | TV4 (Hương) | Dựng form upload và trạng thái bằng mock | 2 | BE-01 | Chưa làm | — | — |
+| FE-01 | TV4 (Hương) | Dựng form upload và trạng thái bằng mock | 2 | BE-01 | Chờ kiểm tra | 09/12/2026 | Đã dựng form upload AWS, 4 trạng thái PENDING/PROCESSING/READY/FAILED, polling 2s/30s, nút Kiểm tra lại, xem trước Blob URL và mock BE-01 v1.3 trong `list.html` + `aws-image-jobs.js`; giữ nguyên Cloudinary. 87/87 JS test đạt (`aws-image-jobs.test.mjs`). [Nhật ký FE-01](reports/frontend/progress-log.md#fe-01-dựng-form-upload-và-trạng-thái-ảnh-aws-bằng-mock). |
 | FE-02 | TV4 (Hương) | Nối upload, xem trước và Áp dụng ảnh | 3 | FE-01, BE-02–04 | Chưa làm | — | — |
 | FE-03 | TV4 (Hương) | Hiển thị thumbnail và ảnh chi tiết | 3 | BE-04 | Chưa làm | — | — |
 | FE-04 | TV4 (Hương) | Kiểm thử toàn luồng tại trình duyệt | 2 | FE-02–03, BE-05, AWS-04 | Chưa làm | — | — |
