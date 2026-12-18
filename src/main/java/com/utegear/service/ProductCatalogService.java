@@ -5,6 +5,8 @@ import com.utegear.entity.Product;
 import com.utegear.entity.ProductStatus;
 import com.utegear.entity.ProductVariant;
 import com.utegear.exception.ApiException;
+import com.utegear.media.aws.ProductAwsImage;
+import com.utegear.media.aws.ProductAwsImageRepository;
 import com.utegear.repository.ProductRepository;
 import com.utegear.repository.StoreInventoryRepository;
 import jakarta.persistence.criteria.Expression;
@@ -28,12 +30,15 @@ public class ProductCatalogService {
     private static final Set<String> SORTS = Set.of("name", "effectivePrice", "createdAt");
     private final ProductRepository productRepository;
     private final StoreInventoryRepository inventoryRepository;
+    private final ProductAwsImageRepository awsImageRepository;
 
     public ProductCatalogService(
             ProductRepository productRepository,
-            StoreInventoryRepository inventoryRepository) {
+            StoreInventoryRepository inventoryRepository,
+            ProductAwsImageRepository awsImageRepository) {
         this.productRepository = productRepository;
         this.inventoryRepository = inventoryRepository;
+        this.awsImageRepository = awsImageRepository;
     }
 
     @Transactional(readOnly = true)
@@ -52,7 +57,8 @@ public class ProductCatalogService {
         Specification<Product> specification = specification(
                 query, categoryId, brandId, minPrice, maxPrice, onSale, sortParts);
         Page<Product> products = productRepository.findAll(specification, PageRequest.of(page, size));
-        return ProductDtos.ProductPage.from(products, stockFor(products.getContent()));
+        return ProductDtos.ProductPage.from(products, stockFor(products.getContent()),
+                awsImageRepository.forProducts(products.getContent()));
     }
 
     @Transactional(readOnly = true)
@@ -60,7 +66,7 @@ public class ProductCatalogService {
         Product product = productRepository.findByIdAndStatus(id, ProductStatus.ACTIVE)
                 .orElseThrow(() -> new ApiException(
                         HttpStatus.NOT_FOUND, "PRODUCT_NOT_FOUND", "Không tìm thấy sản phẩm"));
-        return ProductDtos.Detail.from(product, stockFor(List.of(product)));
+        return ProductDtos.Detail.from(product, stockFor(List.of(product)), awsImageRepository.findById(id).orElse(null));
     }
 
     @Transactional(readOnly = true)
@@ -73,7 +79,10 @@ public class ProductCatalogService {
         Map<Long, Long> stock = inventoryRepository.sumStoreStockByVariantIds(storeId, variantIds).stream()
                 .collect(Collectors.toMap(StoreInventoryRepository.VariantStock::getVariantId,
                         StoreInventoryRepository.VariantStock::getQuantity));
-        return products.stream().map(product -> ProductDtos.Summary.from(product, stock)).toList();
+        Map<Long, ProductAwsImage> awsImages = awsImageRepository.forProducts(products);
+        return products.stream()
+                .map(product -> ProductDtos.Summary.from(product, stock, awsImages.get(product.getId())))
+                .toList();
     }
 
     private Specification<Product> specification(

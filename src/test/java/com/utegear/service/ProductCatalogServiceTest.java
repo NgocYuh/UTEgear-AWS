@@ -13,11 +13,15 @@ import com.utegear.entity.Product;
 import com.utegear.entity.ProductStatus;
 import com.utegear.entity.ProductVariant;
 import com.utegear.exception.ApiException;
+import com.utegear.media.aws.ProductAwsImage;
+import com.utegear.media.aws.ProductAwsImageRepository;
 import com.utegear.repository.ProductRepository;
 import com.utegear.repository.StoreInventoryRepository;
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -26,13 +30,15 @@ class ProductCatalogServiceTest {
 
     private ProductRepository productRepository;
     private StoreInventoryRepository inventoryRepository;
+    private ProductAwsImageRepository awsImageRepository;
     private ProductCatalogService service;
 
     @BeforeEach
     void setUp() {
         productRepository = mock(ProductRepository.class);
         inventoryRepository = mock(StoreInventoryRepository.class);
-        service = new ProductCatalogService(productRepository, inventoryRepository);
+        awsImageRepository = mock(ProductAwsImageRepository.class);
+        service = new ProductCatalogService(productRepository, inventoryRepository, awsImageRepository);
     }
 
     @Test
@@ -126,6 +132,26 @@ class ProductCatalogServiceTest {
         assertThat(result.getFirst().totalStock()).isEqualTo(10);
         verify(inventoryRepository, never()).sumStockByVariantIds(any());
         verify(productRepository).findWithImagesByIds(java.util.List.of(21L));
+    }
+
+    @Test
+    void showroomMatchesAppliedImagesByProductInOneBatch() {
+        Product first = product();
+        Product second = product();
+        ReflectionTestUtils.setField(second, "id", 22L);
+        List<Product> products = List.of(first, second);
+        when(productRepository.findInStockAtStore(2L, ProductStatus.ACTIVE)).thenReturn(products);
+        ProductAwsImage image = mock(ProductAwsImage.class);
+        when(image.getProductId()).thenReturn(22L);
+        when(image.getJobId()).thenReturn(UUID.randomUUID());
+        when(awsImageRepository.forProducts(products)).thenReturn(Map.of(22L, image));
+
+        var result = service.inStockAtStore(2L);
+
+        assertThat(result.getFirst().awsPrimaryImage()).isNull();
+        assertThat(result.getLast().awsPrimaryImage().jobId()).isEqualTo(image.getJobId());
+        verify(awsImageRepository).forProducts(products);
+        verify(awsImageRepository, never()).findById(any());
     }
 
     @Test

@@ -1,6 +1,12 @@
 package com.utegear.controller;
 
+import static com.utegear.controller.AwsImageHttp.jpeg;
+import static com.utegear.controller.AwsImageHttp.parseJobId;
+import static com.utegear.controller.AwsImageHttp.parseProductId;
+
+import com.fasterxml.jackson.databind.JsonNode;
 import com.utegear.exception.ApiException;
+import com.utegear.media.aws.AwsImageApplyService;
 import com.utegear.media.aws.AwsImageQueryService;
 import com.utegear.media.aws.AwsImageUploadService;
 import com.utegear.media.aws.AwsImageUploadService.AcceptedUpload;
@@ -9,15 +15,15 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;
 import java.time.Instant;
 import java.util.Map;
-import java.util.UUID;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestPart;
@@ -30,10 +36,29 @@ public class AdminAwsImageJobController {
 
     private final AwsImageUploadService uploads;
     private final AwsImageQueryService queries;
+    private final AwsImageApplyService applications;
 
-    public AdminAwsImageJobController(AwsImageUploadService uploads, AwsImageQueryService queries) {
+    public AdminAwsImageJobController(AwsImageUploadService uploads, AwsImageQueryService queries,
+            AwsImageApplyService applications) {
         this.uploads = uploads;
         this.queries = queries;
+        this.applications = applications;
+    }
+
+    @PostMapping("/{jobId}/apply")
+    public AwsImageApplyService.Applied apply(@PathVariable String productId, @PathVariable String jobId,
+            @RequestBody JsonNode body) {
+        var version = body.path("expectedImageVersion");
+        if (!version.isIntegralNumber() || !version.canConvertToLong() || version.longValue() < 0) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_REQUEST", "Phiên bản ảnh không hợp lệ.");
+        }
+        return applications.apply(parseProductId(productId), parseJobId(jobId), version.longValue());
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    ResponseEntity<UploadError> invalidJson(HttpServletRequest request) {
+        return ResponseEntity.badRequest().body(new UploadError(Instant.now(), 400, "INVALID_REQUEST",
+                "Cần JSON chứa expectedImageVersion.", request.getRequestURI(), null));
     }
 
     @GetMapping("/{jobId}")
@@ -47,10 +72,6 @@ public class AdminAwsImageJobController {
     public ResponseEntity<byte[]> preview(
             @PathVariable String productId, @PathVariable String jobId, @PathVariable String variant) {
         return jpeg(queries.preview(parseProductId(productId), parseJobId(jobId), variant));
-    }
-
-    static ResponseEntity<byte[]> jpeg(byte[] bytes) {
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).contentType(MediaType.IMAGE_JPEG).body(bytes);
     }
 
     @PostMapping
@@ -67,30 +88,6 @@ public class AdminAwsImageJobController {
         return ResponseEntity.status(error.getStatus()).body(new UploadError(
                 Instant.now(), error.getStatus().value(), error.getCode(), error.getMessage(), request.getRequestURI(),
                 Map.of("jobId", error.jobId(), "statusUrl", error.statusUrl())));
-    }
-
-    static UUID parseJobId(String jobId) {
-        try {
-            UUID id = UUID.fromString(jobId);
-            if (id.version() == 4 && id.variant() == 2 && id.toString().equals(jobId)) {
-                return id;
-            }
-        } catch (IllegalArgumentException ignored) {
-            // All malformed IDs have the same API error.
-        }
-        throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_REQUEST", "Mã tác vụ không hợp lệ.");
-    }
-
-    static long parseProductId(String productId) {
-        try {
-            long id = Long.parseUnsignedLong(productId);
-            if (id <= 0) {
-                throw new NumberFormatException();
-            }
-            return id;
-        } catch (NumberFormatException e) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_REQUEST", "Mã sản phẩm không hợp lệ.");
-        }
     }
 
     private record UploadError(Instant timestamp, int status, String code, String message, String path,

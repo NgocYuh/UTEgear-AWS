@@ -1599,3 +1599,9 @@ Cập nhật cùng một mục khi task đổi trạng thái. Task `BLOCKED` ph�
 - GET trạng thái đọc nhất quán DynamoDB và đọc phiên bản ảnh hiện tại từ PostgreSQL. Migration V7 tạo bảng tham chiếu dùng chung với BE-04. Chỉ GET trạng thái xử lý PROCESSING quá 5 phút, cập nhật theo trạng thái và mốc bắt đầu, đọc lại khi có tranh chấp. Preview chỉ phục vụ hai JPEG thuộc job READY, yêu cầu ADMIN.
 - Khi bật tính năng, bổ sung `UTEGEAR_AWS_IMAGE_OUTPUT_BUCKET` khác bucket input và cấp quyền đọc hai file `jobs/*/thumbnail.jpg`, `jobs/*/detail.jpg` cho Spring Boot. Chờ kiểm tra trên Render thử với quyền AWS thật.
 - Kiểm thử local cho hai GET cùng lúc, Lambda hoàn thành trước timeout, PENDING, job mới và job khác sản phẩm. Kết quả chạy chung ghi tại BE-05.
+
+## BE-04: Áp dụng ảnh sản phẩm
+
+- 16/12/2026 · `IN REVIEW` · TV1 (Sơn) · `codex/be-04-aws-apply`. Kế thừa BE-03.
+- Kiểm tra đủ hai JPEG trước khi đổi ảnh. Khóa dòng sản phẩm khi ghi, kiểm tra ACTIVE và phiên bản, giữ nguyên mốc áp dụng khi retry cùng job. Public GET chỉ đọc ảnh hiện hành của sản phẩm ACTIVE. DTO danh mục và admin bổ sung `awsPrimaryImage`, giữ ảnh Cloudinary, truy vấn theo lô cho danh sách.
+- Test DTO, service danh mục và upload đã đạt 36/36. Đối chiếu migration V7, xung đột đồng thời, API admin/public và hồi quy tại BE-05. Chờ kiểm tra tích hợp Render trước khi nghiệm thu.

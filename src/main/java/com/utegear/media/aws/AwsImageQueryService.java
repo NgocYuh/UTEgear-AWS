@@ -51,6 +51,15 @@ public class AwsImageQueryService {
         return verifiedJpeg(key, "thumbnail".equals(variant) ? outputs.thumbnail() : outputs.detail());
     }
 
+    public byte[] published(long productId, UUID id, String variant) {
+        String key = outputKey(id, variant);
+        images.published(productId, id)
+                .filter(image -> key.equals("thumbnail".equals(variant)
+                        ? image.getThumbnailKey() : image.getDetailKey()))
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Không tìm thấy ảnh."));
+        return store.orElseThrow(AwsImageReadStore::outputUnavailable).jpeg(key);
+    }
+
     ProductStatus requireProduct(long productId) {
         return products.findById(productId).map(product -> product.getStatus())
                 .filter(status -> status != ProductStatus.DELETED)
