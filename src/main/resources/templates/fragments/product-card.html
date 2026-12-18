@@ -3,7 +3,7 @@
  <div class="product-card-inner">
   <div class="product-image">
    <a th:href="@{/products/{id}(id=${p.id})}" class="product-image-link" th:aria-label="${p.name}">
-    <img th:src="${p.primaryImage != null ? p.primaryImage.secureUrl : '/images/placeholder.svg'}" th:alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.src='/images/placeholder.svg'">
+    <img th:src="${p.awsPrimaryImage != null and p.awsPrimaryImage.thumbnailUrl != null ? p.awsPrimaryImage.thumbnailUrl : (p.primaryImage != null ? p.primaryImage.secureUrl : '/images/placeholder.svg')}" th:alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.src='/images/placeholder.svg'">
    </a>
    <div class="product-badges">
     <span class="badge-discount" th:if="${p.basePrice != null and p.basePrice > 0 and p.effectivePrice < p.basePrice}" th:text="'-' + ${#numbers.formatDecimal((p.basePrice - p.effectivePrice) * 100 / p.basePrice, 1, 0)} + '%' "></span>

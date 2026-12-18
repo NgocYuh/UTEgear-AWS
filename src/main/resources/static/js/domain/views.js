@@ -118,7 +118,7 @@ UTEGear.Views = {
             itemCheckboxes.push(check);
 
             row.append(checkWrapper);
-            row.append(this.image(item.product.primaryImage?.secureUrl, item.product.name));
+            row.append(this.image(item.product.awsPrimaryImage?.thumbnailUrl || item.product.primaryImage?.secureUrl, item.product.name));
             const info = this.node('div', null, 'flex-grow-1');
             info.append(this.productLink(item.product), this.node('p', Object.entries(item.variant.optionValues || {}).map(([k, v]) => `${k}: ${v}`).join(', ')));
             info.append(this.node('p', this.money(item.unitPrice)));
@@ -242,7 +242,7 @@ UTEGear.Views = {
         const list = root.querySelector('[data-view-items]'); list.replaceChildren();
         for (const { product } of items) {
             const row = this.node('article', null, 'surface-card p-3 mb-3 d-flex flex-wrap align-items-center gap-3');
-            row.append(this.image(product.primaryImage?.secureUrl, product.name), this.productLink(product), this.node('strong', this.money(product.effectivePrice)));
+            row.append(this.image(product.awsPrimaryImage?.thumbnailUrl || product.primaryImage?.secureUrl, product.name), this.productLink(product), this.node('strong', this.money(product.effectivePrice)));
             const add = this.button('Thêm vào giỏ', async () => {
                 await UTEGear.Cart.add({ productId: product.id, variantId: product.defaultVariantId }); this.status(root, 'Đã thêm vào giỏ hàng.');
             }, root);
