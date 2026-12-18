@@ -1614,3 +1614,11 @@ Cập nhật cùng một mục khi task đổi trạng thái. Task `BLOCKED` ph�
 - Chạy [AwsImageFlowTest](../../src/test/java/com/utegear/media/aws/AwsImageFlowTest.java) với PostgreSQL 18.6 tạm trên localhost. Flyway chạy từ V1 tới V7, Hibernate `validate` thành công, 7/7 test đạt. Để khởi động được với schema Flyway, sửa ánh xạ cũ của ReviewImage sang secure_url, dùng mốc tạo của review thay cho cột created_at không tồn tại trên review_images. Chưa nghiệm thu nghiệp vụ ghi ảnh đánh giá.
 - MockMvc và JPA chạy thật, giả lập SDK S3, DynamoDB và kết quả Lambda. Đã thử upload multipart, retry giữ job, truy vấn trạng thái và preview, áp dụng lặp, A → B → gửi lại A, hai lượt ghi đầu tiên đồng thời, lỗi thiếu output, phân quyền và thu hồi ảnh công khai khi đổi ảnh hoặc ẩn sản phẩm.
 - Để nghiệm thu trên Render thử cần cấu hình BE-02, bucket output của BE-03 và quyền AWS cho Spring Boot. Dùng ADMIN tải JPEG rồi tra cùng jobId qua DynamoDB và hai object S3. Đối chiếu preview, áp dụng và đọc lại từ danh mục. Thử thêm tệp hỏng để xác nhận FAILED và không thể áp dụng. Chưa triển khai môi trường ngoài hoặc thay dữ liệu thật.
+- Đối soát `main` tại `4eb7d77` xác nhận phần tích hợp BE-05 đã `DONE` ngày 18/12/2026 qua [PR #17](https://github.com/NgocYuh/UTEgear-AWS/pull/17), merge commit `b601137cbea668c896e6c655e9d16ab999e20c07`.
+
+### BE-05 — Sửa lỗi khởi động AWS trên Render
+
+- 19/12/2026 · `IN PROGRESS` · `codex/be-05-aws-httpclient`.
+- JDK 21 · `mvnw.cmd -B clean verify` thành công, 336 test đạt, 4 bỏ qua, 0 lỗi.
+- Tái hiện lỗi thiếu `TlsSocketStrategy` khi tạo DynamoDB client với HttpClient 5.3.1. Đồng bộ HttpClient 5.6.4 và HttpCore 5.4.3 theo AWS SDK 2.56.0.
+- `AwsImageClientStartupTest` khởi tạo và đóng hai client DynamoDB và S3 thật mà không gửi yêu cầu mạng. Sau khi merge cần deploy lại trên Render thử và kiểm tra upload ADMIN với AWS thật.
