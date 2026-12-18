@@ -1,5 +1,26 @@
 # Nhật ký tiến độ Frontend
 
+## FE-02: Nối upload, xem trước và Áp dụng ảnh với API thật
+
+- Trạng thái: `IN REVIEW` (đã hoàn thiện kết nối live API `BE-02`–`BE-04` và kiểm thử cục bộ; chờ môi trường Render bật cấu hình AWS thật để nghiệm thu toàn luồng).
+- Branch: `feat/fe-02-aws-image-live` (kế thừa `codex/be-04-aws-apply` và `feat/fe-01-aws-image-ui`).
+- Phụ trách theo kế hoạch AWS: TV4 (Hương).
+- Ngày cập nhật: 2026-12-18.
+- Phạm vi: `src/main/resources/templates/admin/products/list.html`, `src/main/resources/static/js/domain/aws-image-jobs.js`, `tests/frontend/aws-image-jobs.test.mjs`.
+- Đã làm:
+  - Chuyển khung quản lý ảnh AWS trong `/admin/products` sang chế độ thật (`data-aws-mode="live"`), ẩn bộ chọn kịch bản mock mặc định và cập nhật nhãn chế độ `AWS S3 • Lambda • DynamoDB`.
+  - Bổ sung cơ chế tự làm mới JWT (`POST /api/auth/refresh`) khi gọi `fetchPreviewBlob` gặp HTTP 401 (đồng bộ hành vi với `UTEGear.API.request`), và xóa phiên nếu refresh thất bại.
+  - Bổ sung xử lý mất phản hồi mạng khi `POST` upload (`!error.status`): bật nút **Thử lại cùng mã yêu cầu** giữ nguyên `Idempotency-Key` theo hợp đồng BE-01 mục 2.1.
+  - Bổ sung nút **Xem ảnh AWS đang áp dụng** (`[data-aws-inspect-applied]`) và thông báo trạng thái rõ cho sản phẩm `INACTIVE` từng áp dụng ảnh (nơi public URL là `null`, admin vẫn kiểm tra được preview có xác thực theo `jobId` trong khi nút Áp dụng bị khóa).
+  - Sau khi `POST .../apply` thành công, đồng bộ trực tiếp `product.awsPrimaryImage` và phát sự kiện `utegear:aws-image-applied`.
+- Kiểm thử:
+  - `node --check src/main/resources/static/js/domain/aws-image-jobs.js`: `PASS`.
+  - `node --test tests/frontend/aws-image-jobs.test.mjs`: **11/11 PASS** (gồm 2 ca live mới cho toàn luồng BE-02–04, refresh JWT 401, retry khi mất phản hồi mạng và kiểm tra preview sản phẩm `INACTIVE`).
+- Vướng mắc hoặc phần còn thiếu:
+  - Chờ cấu hình biến môi trường AWS và quyền IAM của Spring Boot trên Render thử để nghiệm thu thực tế với S3/Lambda/DynamoDB thật.
+- Bước tiếp theo:
+  - Triển khai `FE-03` (hiển thị thumbnail và ảnh chi tiết có watermark trên storefront) và kiểm thử trình duyệt ở `FE-04`.
+
 ## FE-01: Dựng form upload và trạng thái ảnh AWS bằng mock
 
 - Trạng thái: `IN REVIEW` (chờ nhóm kiểm tra và đối chiếu trước khi nối API thật ở `FE-02`).

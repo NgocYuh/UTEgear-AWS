@@ -408,18 +408,33 @@ UTEGear.AwsImageJobs = {
                 if (target.origin !== location.origin || !target.pathname.startsWith('/api/admin/products/')) {
                     throw new Error('Chỉ được tải ảnh xem trước cùng máy chủ.');
                 }
-                const session = UTEGear.Session.get();
-                if (!session?.accessToken) throw self.makeError(401, { code: 'UNAUTHORIZED' });
-                const response = await fetch(target.pathname + target.search, {
+                const runFetch = async (token) => fetch(target.pathname + target.search, {
                     method: 'GET',
-                    headers: { Authorization: `Bearer ${session.accessToken}` },
+                    headers: { Authorization: `Bearer ${token}` },
                     credentials: 'same-origin',
                     redirect: 'error',
                     cache: 'no-store'
                 });
+                const session = UTEGear.Session.get();
+                if (!session?.accessToken) throw self.makeError(401, { code: 'UNAUTHORIZED' });
+                let response = await runFetch(session.accessToken);
+                if (response.status === 401 && session.refreshToken && typeof UTEGear.API?.post === 'function') {
+                    try {
+                        const refreshed = await UTEGear.API.post('/api/auth/refresh', { refreshToken: session.refreshToken }, { public: true });
+                        if (refreshed?.accessToken && typeof UTEGear.Session.save === 'function') {
+                            UTEGear.Session.save(refreshed);
+                            response = await runFetch(refreshed.accessToken);
+                        }
+                    } catch {
+                        // Refresh failed; fall through to clear session and report 401.
+                    }
+                }
                 if (!response.ok) {
                     let payload = null;
                     try { payload = await response.json(); } catch { /* ignore non-JSON body */ }
+                    if (response.status === 401) {
+                        UTEGear.Session.clear?.();
+                    }
                     throw self.makeError(response.status, payload);
                 }
                 return response.blob();
@@ -441,9 +456,11 @@ UTEGear.AwsImageJobs = {
         const fileInput = panel.querySelector('[data-aws-file-input]');
         const scenarioSelect = panel.querySelector('[data-aws-mock-scenario]');
         const scenarioWrap = panel.querySelector('[data-aws-mock-controls]');
+        const modeBadgeEl = panel.querySelector('[data-aws-mode-badge]');
         const submitBtn = panel.querySelector('[data-aws-upload-submit]');
         const retryUploadBtn = panel.querySelector('[data-aws-retry-upload]');
         const recheckBtn = panel.querySelector('[data-aws-recheck]');
+        const inspectAppliedBtn = panel.querySelector('[data-aws-inspect-applied]');
         const applyBtn = panel.querySelector('[data-aws-apply]');
         const resetJobBtn = panel.querySelector('[data-aws-new-upload]');
         const statusEl = panel.querySelector('[data-aws-status]');
@@ -461,7 +478,7 @@ UTEGear.AwsImageJobs = {
 
         const pollIntervalMs = Number.isFinite(options.pollIntervalMs) ? options.pollIntervalMs : this.POLL_INTERVAL_MS;
         const pollTimeoutMs = Number.isFinite(options.pollTimeoutMs) ? options.pollTimeoutMs : this.POLL_TIMEOUT_MS;
-        const mode = options.mode || panel.dataset.awsMode || 'mock';
+        const mode = options.mode || panel.dataset.awsMode || 'live';
         const transport = options.transport || (mode === 'live'
             ? this.createLiveTransport()
             : this.createMockTransport({
@@ -474,6 +491,10 @@ UTEGear.AwsImageJobs = {
             this.MOCK_SCENARIOS.forEach(item => scenarioSelect.add(new Option(item.label, item.id)));
         }
         if (scenarioWrap) scenarioWrap.hidden = transport.mode !== 'mock';
+        if (modeBadgeEl) {
+            modeBadgeEl.textContent = transport.mode === 'mock' ? 'Mock BE-01 v1.3' : 'AWS S3 • Lambda • DynamoDB';
+            modeBadgeEl.className = transport.mode === 'mock' ? 'badge bg-info text-dark' : 'badge bg-primary';
+        }
 
         const state = {
             product: null,
@@ -533,6 +554,10 @@ UTEGear.AwsImageJobs = {
             const ver = state.applied?.imageVersion != null
                 ? ` • Phiên bản v${state.applied.imageVersion}`
                 : (state.job?.imageVersion != null ? ` • Phiên bản v${state.job.imageVersion}` : '');
+            if (state.product && state.product.status !== 'ACTIVE') {
+                currentAppliedEl.textContent = `Đang lưu tham chiếu ảnh AWS (job ${current.jobId})${ver}. Sản phẩm chưa ACTIVE nên ảnh chưa công bố ra cửa hàng.`;
+                return;
+            }
             currentAppliedEl.textContent = `Đang áp dụng ảnh AWS (job ${current.jobId})${ver}.`;
         };
 
@@ -541,6 +566,8 @@ UTEGear.AwsImageJobs = {
             const isActiveProduct = state.product?.status === 'ACTIVE';
             const isReady = state.job?.status === 'READY';
             const isTerminal = state.job?.status === 'READY' || state.job?.status === 'FAILED';
+            const appliedJobId = (state.applied || state.product?.awsPrimaryImage)?.jobId || null;
+            const canInspectApplied = Boolean(appliedJobId) && (state.jobId !== appliedJobId || !isReady);
 
             if (submitBtn) submitBtn.disabled = !hasProduct || state.busy || state.polling || state.canRetrySameKey;
             if (fileInput) fileInput.disabled = !hasProduct || state.busy || state.polling;
@@ -551,6 +578,10 @@ UTEGear.AwsImageJobs = {
             if (recheckBtn) {
                 recheckBtn.hidden = !state.jobId;
                 recheckBtn.disabled = !hasProduct || state.busy || state.polling;
+            }
+            if (inspectAppliedBtn) {
+                inspectAppliedBtn.hidden = !canInspectApplied;
+                inspectAppliedBtn.disabled = !hasProduct || state.busy || state.polling;
             }
             if (applyBtn) {
                 applyBtn.hidden = !isReady;
@@ -772,6 +803,13 @@ UTEGear.AwsImageJobs = {
                     return;
                 }
 
+                if (!error.status && state.pendingFile && state.idempotencyKey) {
+                    state.canRetrySameKey = true;
+                    setStatus('Mất phản hồi từ máy chủ khi tải ảnh. Hãy bấm "Thử lại cùng mã yêu cầu" với cùng tệp để tránh tạo tác vụ trùng.', true);
+                    renderJob();
+                    return;
+                }
+
                 setStatus(this.describeError(error.code, error.message), true);
                 renderJob();
             }
@@ -851,6 +889,23 @@ UTEGear.AwsImageJobs = {
             });
         }
 
+        if (inspectAppliedBtn) {
+            inspectAppliedBtn.addEventListener('click', async () => {
+                const appliedJobId = (state.applied || state.product?.awsPrimaryImage)?.jobId;
+                if (!state.product || !appliedJobId || !authorized() || state.busy || state.polling) return;
+                state.busy = true;
+                state.jobId = appliedJobId;
+                setStatus(`Đang tải trạng thái và ảnh xem trước của tác vụ ${appliedJobId}…`);
+                renderJob();
+                try {
+                    await checkOnce({ manualRecheck: true, scheduleNext: false });
+                } finally {
+                    state.busy = false;
+                    syncButtons();
+                }
+            });
+        }
+
         if (applyBtn) {
             applyBtn.addEventListener('click', async () => {
                 if (!state.product || !state.jobId || state.job?.status !== 'READY' || state.busy || state.polling) return;
@@ -865,11 +920,20 @@ UTEGear.AwsImageJobs = {
                     });
                     if (currentRevision !== state.revision || !authorized()) return;
                     state.applied = result;
+                    state.product.awsPrimaryImage = {
+                        jobId: result.jobId,
+                        thumbnailUrl: result.thumbnailUrl,
+                        detailUrl: result.detailUrl,
+                        appliedAt: result.appliedAt
+                    };
                     state.job = {
                         ...state.job,
                         isApplied: true,
                         imageVersion: result.imageVersion
                     };
+                    root.dispatchEvent(new CustomEvent('utegear:aws-image-applied', {
+                        detail: { productId: state.product.id, applied: result }
+                    }));
                     setStatus(`Đã áp dụng ảnh AWS (phiên bản v${result.imageVersion}). Ảnh cũ sẽ không còn hiển thị làm ảnh chính.`);
                     renderJob();
                 } catch (error) {

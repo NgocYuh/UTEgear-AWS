@@ -58,9 +58,11 @@ function createHarness(options = {}) {
         '[data-aws-file-input]': makeElement('input'),
         '[data-aws-mock-scenario]': makeElement('select'),
         '[data-aws-mock-controls]': makeElement('div'),
+        '[data-aws-mode-badge]': makeElement('span'),
         '[data-aws-upload-submit]': makeElement('button'),
         '[data-aws-retry-upload]': makeElement('button'),
         '[data-aws-recheck]': makeElement('button'),
+        '[data-aws-inspect-applied]': makeElement('button'),
         '[data-aws-apply]': makeElement('button'),
         '[data-aws-new-upload]': makeElement('button'),
         '[data-aws-status]': makeElement('p'),
@@ -87,6 +89,7 @@ function createHarness(options = {}) {
 
     let session = {
         accessToken: 'qa-admin-token',
+        refreshToken: 'qa-refresh-token',
         tokenType: 'Bearer',
         expiresAt: new Date(Date.now() + 600000).toISOString(),
         user: { fullName: 'QA Admin', email: 'admin@utegear.vn', roles: ['ADMIN'] }
@@ -96,6 +99,12 @@ function createHarness(options = {}) {
         static createObjectURL() { return `blob:https://utegear.test/mock-${++blobSeq}`; }
         static revokeObjectURL(url) { revokedUrls.push(url); }
     }
+
+    const apiMock = options.api || {
+        request: async () => { throw new Error('Live API not expected in FE-01 mock test'); },
+        get: async () => { throw new Error('Live API GET not expected in FE-01 mock test'); },
+        post: async () => { throw new Error('Live API POST not expected in FE-01 mock test'); }
+    };
 
     const context = vm.createContext({
         URL: MockURL,
@@ -123,10 +132,11 @@ function createHarness(options = {}) {
         UTEGear: {
             Session: {
                 get: () => session,
+                save: next => { session = next; },
                 clear: () => { session = null; }
             },
             Admin: { id: v => Number(v) },
-            API: { request: async () => { throw new Error('Live API not expected in FE-01 mock test'); } }
+            API: apiMock
         }
     });
     context.window = context;
@@ -176,9 +186,10 @@ test('served AWS image jobs mock JSON matches BE-01 contract exactly', () => {
     assert.equal(servedRaw, contractRaw);
 });
 
-test('admin products template preserves Cloudinary form and adds labeled AWS image jobs section', () => {
+test('admin products template preserves Cloudinary form and configures live AWS image jobs section', () => {
     assert.match(templateHtml, /data-media-upload/);
-    assert.match(templateHtml, /data-aws-image-jobs/);
+    assert.match(templateHtml, /data-aws-image-jobs\s+data-aws-mode="live"/);
+    assert.match(templateHtml, /data-aws-inspect-applied/);
     assert.match(templateHtml, /for="aws-mock-scenario"[\s\S]*id="aws-mock-scenario"/);
     assert.match(templateHtml, /for="aws-upload-file"[\s\S]*id="aws-upload-file"/);
     assert.match(templateHtml, /aws-image-jobs\.js/);
@@ -327,4 +338,157 @@ test('switching product cancels active polling and prevents stale responses from
     await new Promise(resolve => setTimeout(resolve, 40));
     assert.equal(h.controller.state.job, null);
     assert.equal(h.controller.state.product.id, 200);
+});
+
+test('FE-02 live mode uploads via BE-02, polls BE-03, fetches authenticated previews with 401 refresh, and applies via BE-04', async () => {
+    const calls = [];
+    let pollCount = 0;
+    let previewFetchCount = 0;
+    const jobId = '44444444-4444-4444-8444-444444444444';
+
+    const api = {
+        async request(url, opts) {
+            calls.push({ kind: 'request', url, method: opts.method, headers: opts.headers });
+            return { productId: 102, jobId, status: 'PENDING', statusUrl: `/api/admin/products/102/aws-image-jobs/${jobId}` };
+        },
+        async get(url, opts) {
+            calls.push({ kind: 'get', url, cache: opts?.cache });
+            pollCount += 1;
+            if (pollCount === 1) {
+                return { productId: 102, jobId, status: 'PROCESSING', input: { contentType: 'image/jpeg', sizeBytes: 50000, width: null, height: null }, outputs: null, error: null, isApplied: false, imageVersion: 0 };
+            }
+            return {
+                productId: 102,
+                jobId,
+                status: 'READY',
+                input: { contentType: 'image/jpeg', sizeBytes: 50000, width: 1600, height: 1200 },
+                outputs: {
+                    thumbnail: { contentType: 'image/jpeg', width: 320, height: 240, sizeBytes: 12400, previewUrl: `/api/admin/products/102/aws-image-jobs/${jobId}/preview/thumbnail` },
+                    detail: { contentType: 'image/jpeg', width: 1200, height: 900, sizeBytes: 84200, previewUrl: `/api/admin/products/102/aws-image-jobs/${jobId}/preview/detail` }
+                },
+                error: null,
+                isApplied: false,
+                imageVersion: 0
+            };
+        },
+        async post(url, body, opts) {
+            calls.push({ kind: 'post', url, body, opts });
+            if (url === '/api/auth/refresh') {
+                return {
+                    accessToken: 'refreshed-admin-token',
+                    refreshToken: 'qa-refresh-token',
+                    tokenType: 'Bearer',
+                    expiresAt: new Date(Date.now() + 600000).toISOString(),
+                    user: { fullName: 'QA Admin', email: 'admin@utegear.vn', roles: ['ADMIN'] }
+                };
+            }
+            return {
+                productId: 102,
+                jobId,
+                status: 'READY',
+                isApplied: true,
+                imageVersion: 1,
+                appliedAt: '2026-12-18T00:00:00Z',
+                thumbnailUrl: `/api/products/102/aws-images/${jobId}/thumbnail`,
+                detailUrl: `/api/products/102/aws-images/${jobId}/detail`
+            };
+        }
+    };
+
+    const previewHeaders = [];
+    const fetchMock = async (url, opts) => {
+        previewFetchCount += 1;
+        previewHeaders.push(opts?.headers?.Authorization);
+        if (previewFetchCount === 1) {
+            return { ok: false, status: 401, json: async () => ({ code: 'UNAUTHORIZED', message: 'Token hết hạn' }) };
+        }
+        return { ok: true, status: 200, blob: async () => new Blob(['jpeg-bytes'], { type: 'image/jpeg' }) };
+    };
+
+    const h = createHarness({ mode: 'live', api, fetch: fetchMock });
+    assert.equal(h.elements['[data-aws-mock-controls]'].hidden, true);
+    assert.equal(h.controller.transport.mode, 'live');
+
+    let appliedEvent = null;
+    h.root.addEventListener('utegear:aws-image-applied', event => { appliedEvent = event.detail; });
+
+    const product = { id: 102, name: 'Logitech G102', status: 'ACTIVE', awsPrimaryImage: null };
+    h.controller.setProduct(product);
+    h.submitFile(new Blob(['img'], { type: 'image/jpeg' }));
+
+    await h.waitFor(() => h.controller.state.job?.status === 'READY' && !h.elements['[data-aws-preview-grid]'].hidden);
+    const uploadCall = calls.find(c => c.kind === 'request');
+    assert.equal(uploadCall.url, '/api/admin/products/102/aws-image-jobs');
+    assert.ok(h.api.isValidUuidV4(uploadCall.headers['Idempotency-Key']));
+    assert.ok(calls.some(c => c.kind === 'get' && c.cache === 'no-store'));
+    assert.ok(previewHeaders.includes('Bearer refreshed-admin-token'));
+
+    h.click('[data-aws-apply]');
+    await h.waitFor(() => h.controller.state.applied?.imageVersion === 1);
+    const applyCall = calls.find(c => c.kind === 'post' && c.url.endsWith('/apply'));
+    assert.equal(applyCall.body.expectedImageVersion, 0);
+    assert.equal(product.awsPrimaryImage.thumbnailUrl, `/api/products/102/aws-images/${jobId}/thumbnail`);
+    assert.equal(appliedEvent.applied.jobId, jobId);
+});
+
+test('FE-02 live mode retains Idempotency-Key when POST loses network response and lets INACTIVE product inspect applied preview', async () => {
+    const keysSeen = [];
+    let attempt = 0;
+    const jobId = '55555555-5555-4555-8555-555555555555';
+    const existingJobId = '66666666-6666-4666-8666-666666666666';
+
+    const api = {
+        async request(url, opts) {
+            attempt += 1;
+            keysSeen.push(opts.headers['Idempotency-Key']);
+            if (attempt === 1) {
+                throw new TypeError('Failed to fetch');
+            }
+            return { productId: 102, jobId, status: 'PENDING', statusUrl: `/api/admin/products/102/aws-image-jobs/${jobId}` };
+        },
+        async get(url) {
+            const id = url.includes(existingJobId) ? existingJobId : jobId;
+            return {
+                productId: id === existingJobId ? 103 : 102,
+                jobId: id,
+                status: 'READY',
+                input: { contentType: 'image/jpeg', sizeBytes: 40000, width: 800, height: 600 },
+                outputs: {
+                    thumbnail: { contentType: 'image/jpeg', width: 320, height: 240, sizeBytes: 9800, previewUrl: `/api/admin/products/${id === existingJobId ? 103 : 102}/aws-image-jobs/${id}/preview/thumbnail` },
+                    detail: { contentType: 'image/jpeg', width: 800, height: 600, sizeBytes: 45200, previewUrl: `/api/admin/products/${id === existingJobId ? 103 : 102}/aws-image-jobs/${id}/preview/detail` }
+                },
+                error: null,
+                isApplied: id === existingJobId,
+                imageVersion: id === existingJobId ? 2 : 0
+            };
+        },
+        async post() { throw new Error('Apply should not run in this test'); }
+    };
+
+    const fetchMock = async () => ({ ok: true, status: 200, blob: async () => new Blob(['jpeg'], { type: 'image/jpeg' }) });
+    const h = createHarness({ mode: 'live', api, fetch: fetchMock });
+
+    h.controller.setProduct({ id: 102, name: 'Active Gear', status: 'ACTIVE', awsPrimaryImage: null });
+    h.submitFile(new Blob(['img'], { type: 'image/jpeg' }));
+    await h.waitFor(() => h.controller.state.canRetrySameKey === true);
+    assert.equal(h.elements['[data-aws-retry-upload]'].hidden, false);
+
+    h.click('[data-aws-retry-upload]');
+    await h.waitFor(() => h.controller.state.job?.status === 'READY');
+    assert.equal(keysSeen.length, 2);
+    assert.equal(keysSeen[0], keysSeen[1]);
+
+    // INACTIVE product with previously applied AWS image (public URLs are null) can inspect authenticated preview
+    h.controller.setProduct({
+        id: 103,
+        name: 'Inactive Gear',
+        status: 'INACTIVE',
+        awsPrimaryImage: { jobId: existingJobId, thumbnailUrl: null, detailUrl: null, appliedAt: '2026-12-17T00:00:00Z' }
+    });
+    assert.equal(h.elements['[data-aws-inspect-applied]'].hidden, false);
+    assert.match(h.elements['[data-aws-current-applied]'].textContent, /chưa ACTIVE/);
+
+    h.click('[data-aws-inspect-applied]');
+    await h.waitFor(() => h.controller.state.job?.jobId === existingJobId && !h.elements['[data-aws-preview-grid]'].hidden);
+    assert.equal(h.elements['[data-aws-apply]'].disabled, true);
 });
