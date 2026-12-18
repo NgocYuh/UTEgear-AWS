@@ -1605,3 +1605,12 @@ Cập nhật cùng một mục khi task đổi trạng thái. Task `BLOCKED` ph�
 - 16/12/2026 · `IN REVIEW` · TV1 (Sơn) · `codex/be-04-aws-apply`. Kế thừa BE-03.
 - Kiểm tra đủ hai JPEG trước khi đổi ảnh. Khóa dòng sản phẩm khi ghi, kiểm tra ACTIVE và phiên bản, giữ nguyên mốc áp dụng khi retry cùng job. Public GET chỉ đọc ảnh hiện hành của sản phẩm ACTIVE. DTO danh mục và admin bổ sung `awsPrimaryImage`, giữ ảnh Cloudinary, truy vấn theo lô cho danh sách.
 - Test DTO, service danh mục và upload đã đạt 36/36. Đối chiếu migration V7, xung đột đồng thời, API admin/public và hồi quy tại BE-05. Chờ kiểm tra tích hợp Render trước khi nghiệm thu.
+
+## BE-05: Kiểm thử tích hợp và hồi quy
+
+- 16/12/2026 · `IN REVIEW` · TV1 (Sơn) · `codex/be-05-aws-integration`, kế thừa BE-02 `758ef58`, BE-03 `66ef2fc` và BE-04 `3025445`. Các PR nối tiếp nhau, chờ review và nghiệm thu.
+- `mvnw.cmd -B clean verify` với JDK 21 thành công. Maven ghi nhận 339 test, 335 đạt, 0 lỗi, 4 bỏ qua do thiếu Docker. Trong đó cả 27 test AWS backend đạt. Chạy riêng 13 test Python trong `img01` đều đạt.
+- Đã chạy bù 4/4 ca của PostgresqlMigrationRepositoryTest trên một cụm PostgreSQL 18.6 tạm. Bản sao thử thay phần khởi tạo Testcontainers PostgreSQL 16 bằng kết nối localhost, giữ nguyên mã kiểm tra, Flyway và Hibernate validate. Cả 4 ca đạt.
+- Chạy [AwsImageFlowTest](../../src/test/java/com/utegear/media/aws/AwsImageFlowTest.java) với PostgreSQL 18.6 tạm trên localhost. Flyway chạy từ V1 tới V7, Hibernate `validate` thành công, 7/7 test đạt. Để khởi động được với schema Flyway, sửa ánh xạ cũ của ReviewImage sang secure_url, dùng mốc tạo của review thay cho cột created_at không tồn tại trên review_images. Chưa nghiệm thu nghiệp vụ ghi ảnh đánh giá.
+- MockMvc và JPA chạy thật, giả lập SDK S3, DynamoDB và kết quả Lambda. Đã thử upload multipart, retry giữ job, truy vấn trạng thái và preview, áp dụng lặp, A → B → gửi lại A, hai lượt ghi đầu tiên đồng thời, lỗi thiếu output, phân quyền và thu hồi ảnh công khai khi đổi ảnh hoặc ẩn sản phẩm.
+- Để nghiệm thu trên Render thử cần cấu hình BE-02, bucket output của BE-03 và quyền AWS cho Spring Boot. Dùng ADMIN tải JPEG rồi tra cùng jobId qua DynamoDB và hai object S3. Đối chiếu preview, áp dụng và đọc lại từ danh mục. Thử thêm tệp hỏng để xác nhận FAILED và không thể áp dụng. Chưa triển khai môi trường ngoài hoặc thay dữ liệu thật.
