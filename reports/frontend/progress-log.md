@@ -6,6 +6,8 @@
 - Branch: `feat/fe-02-aws-image-live` (kế thừa `codex/be-04-aws-apply` và `feat/fe-01-aws-image-ui`).
 - Phụ trách theo kế hoạch AWS: TV4 (Hương).
 - Ngày cập nhật: 2026-12-18.
+- Đối soát tích hợp ngày 18/12/2026: ghép FE-02 `885d90d` với main `06336be` bằng merge commit `a33b0c5`, không phát sinh xung đột nội dung. Người dùng cho phép push trực tiếp main sau khi kiểm tra đạt.
+- Kiểm tra bản tích hợp: `node --test tests/frontend/aws-image-jobs.test.mjs` đạt 11/11; Maven `clean verify` đạt BUILD SUCCESS, 339 tests, 0 failures/errors, 4 skipped. Chạy với cache Maven người dùng và `-DargLine=-Dnet.bytebuddy.experimental=true` do máy dùng Java 26. Chưa nghiệm thu trình duyệt với AWS thật trên Render; giữ trạng thái chờ kiểm tra phần này.
 - Phạm vi: `src/main/resources/templates/admin/products/list.html`, `src/main/resources/static/js/domain/aws-image-jobs.js`, `tests/frontend/aws-image-jobs.test.mjs`.
 - Đã làm:
   - Chuyển khung quản lý ảnh AWS trong `/admin/products` sang chế độ thật (`data-aws-mode="live"`), ẩn bộ chọn kịch bản mock mặc định và cập nhật nhãn chế độ `AWS S3 • Lambda • DynamoDB`.
