@@ -27,6 +27,18 @@ class AwsImageUploadConfiguration {
     }
 
     @Bean
+    AwsImageReadStore awsImageReadStore(
+            DynamoDbClient dynamoDb, S3Client s3,
+            @Value("${UTEGEAR_AWS_IMAGE_UPLOAD_TABLE}") String table,
+            @Value("${UTEGEAR_AWS_IMAGE_UPLOAD_BUCKET}") String input,
+            @Value("${UTEGEAR_AWS_IMAGE_OUTPUT_BUCKET}") String output) {
+        if (input.equals(output)) {
+            throw new IllegalStateException("AWS image input and output buckets must be distinct");
+        }
+        return new AwsImageReadStore(dynamoDb, s3, table, output);
+    }
+
+    @Bean
     AwsImageUploadStore awsImageUploadStore(
             DynamoDbClient dynamoDb,
             S3Client s3,

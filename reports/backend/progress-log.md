@@ -1592,3 +1592,10 @@ Cập nhật cùng một mục khi task đổi trạng thái. Task `BLOCKED` ph�
 - Bàn giao cho Huy: giới hạn quyền Spring Boot trên đúng bảng DynamoDB (`GetItem`, `PutItem` cho hai bản ghi giao dịch, `UpdateItem`) và prefix input S3 `jobs/*/original` (`PutObject`, `GetObject` để xác minh HEAD). Kiểm tra năng lực ghi của bảng thử đối với giao dịch hai item. Quyền Render và tên tài nguyên thật do người phụ trách môi trường thử cấp. [Quyền giao dịch DynamoDB](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transaction-apis-iam.html) · [Quyền S3 theo API](https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-with-s3-policy-actions.html)
 - Nghiệm thu còn thiếu: triển khai nhánh lên Render thử đã thống nhất, gửi multipart với tài khoản ADMIN, đối chiếu HTTP 202, mã job trên DynamoDB và object S3 theo mã đó. Gửi lại cùng key/tệp để xác minh không sinh job hoặc object mới. Ghi kết quả đã che định danh.
 - 16/12/2026: Đã đối chiếu `origin/main` tại `806e805`. Đưa BE-02 lên nhánh riêng để review. Cần kiểm tra Render với tài nguyên thử do nhóm AWS bàn giao như trên.
+
+## BE-03: Trạng thái và ảnh xem trước
+
+- 16/12/2026 · `IN REVIEW` · TV1 (Sơn) · `codex/be-03-aws-image-status`. Kế thừa BE-02.
+- GET trạng thái đọc nhất quán DynamoDB và đọc phiên bản ảnh hiện tại từ PostgreSQL. Migration V7 tạo bảng tham chiếu dùng chung với BE-04. Chỉ GET trạng thái xử lý PROCESSING quá 5 phút, cập nhật theo trạng thái và mốc bắt đầu, đọc lại khi có tranh chấp. Preview chỉ phục vụ hai JPEG thuộc job READY, yêu cầu ADMIN.
+- Khi bật tính năng, bổ sung `UTEGEAR_AWS_IMAGE_OUTPUT_BUCKET` khác bucket input và cấp quyền đọc hai file `jobs/*/thumbnail.jpg`, `jobs/*/detail.jpg` cho Spring Boot. Chờ kiểm tra trên Render thử với quyền AWS thật.
+- Kiểm thử local cho hai GET cùng lúc, Lambda hoàn thành trước timeout, PENDING, job mới và job khác sản phẩm. Kết quả chạy chung ghi tại BE-05.
