@@ -1,5 +1,34 @@
 # Nhật ký tiến độ Frontend
 
+## FE-01: Dựng form upload và trạng thái ảnh AWS bằng mock
+
+- Trạng thái: `IN REVIEW` (chờ nhóm kiểm tra và đối chiếu trước khi nối API thật ở `FE-02`).
+- Branch: `feat/fe-01-aws-image-ui`.
+- Phụ trách theo kế hoạch AWS: TV4 (Hương).
+- Ngày cập nhật: 2026-12-09.
+- Phạm vi: `src/main/resources/templates/admin/products/list.html`, `src/main/resources/static/js/domain/aws-image-jobs.js`, `src/main/resources/static/js/domain/media-manager.js`, `src/main/resources/static/js/mock/aws-image-jobs.json`, `tests/frontend/aws-image-jobs.test.mjs`.
+- Đã làm:
+  - Bổ sung khu vực **Ảnh đại diện xử lý tự động qua AWS (Thumbnail & Watermark)** trong `#product-media` tại `/admin/products`, giữ nguyên 100% form và hành vi quản lý ảnh Cloudinary cũ.
+  - Phục vụ bản sao tĩnh `/js/mock/aws-image-jobs.json` khớp từng byte với hợp đồng `docs/api/mock/aws-image-jobs.json` (BE-01 v1.3).
+  - Xây dựng module `UTEGear.AwsImageJobs` tách lớp `mock` (dùng cho `FE-01`) và `live` (sẵn sàng cho `FE-02`):
+    - Kiểm tra tệp phía client: chỉ chấp nhận `image/jpeg` và `image/png`, dung lượng 1 byte đến đúng ngưỡng 4 MiB (`4.194.304` byte).
+    - Sinh `Idempotency-Key` UUID v4 chữ thường cho mỗi lượt tải chủ động; giữ nguyên key khi retry `503 SERVICE_UNAVAILABLE` và chặn conflict `409 IDEMPOTENCY_KEY_CONFLICT`.
+    - Hiển thị đủ 4 trạng thái `PENDING`, `PROCESSING`, `READY`, `FAILED` cùng mã lỗi chi tiết (`INVALID_IMAGE`, `PROCESSING_TIMEOUT`, `UPLOAD_FAILED`...).
+    - Polling mỗi 2 giây trong tối đa 30 giây, tự dừng khi `READY`/`FAILED`; hết 30 giây hiển thị "Đang xử lý" và mở nút **Kiểm tra lại** (không tự tạo lượt tải mới). Xử lý `503 UPLOAD_UNCERTAIN` tự tra cứu theo `details.jobId`.
+    - Hiển thị khung xem trước 2 ảnh (Thumbnail ≤ 320 px, Detail ≤ 1.200 px có watermark) bằng Blob Object URL và gọi `URL.revokeObjectURL` khi đổi sản phẩm, đặt lại hoặc đăng xuất.
+    - Nút **Áp dụng ảnh** gửi `expectedImageVersion`, xử lý áp dụng lặp, `409 IMAGE_VERSION_CONFLICT` và khóa nút khi sản phẩm `INACTIVE`.
+  - Gắn sự kiện `utegear:media-product-change` trong `media-manager.js` để hủy polling và xóa trạng thái cũ ngay khi admin đổi sản phẩm hoặc đăng xuất.
+- Kiểm thử:
+  - `git diff --check`: `PASS`.
+  - `node --check src/main/resources/static/js/domain/aws-image-jobs.js` và `media-manager.js`: `PASS`.
+  - `node --test tests/frontend/*.test.mjs`: **87/87 PASS** (78 test hồi quy cũ + 9 test mới trong `tests/frontend/aws-image-jobs.test.mjs`).
+  - `.\mvnw.cmd -B --no-transfer-progress clean verify -Dnet.bytebuddy.experimental=true`: **BUILD SUCCESS** (309 tests run, 0 failures, 0 errors, 4 skipped Docker/PostgreSQL local).
+  - Kiểm thử trực quan trên trình duyệt (H2 local `http://localhost:8080/admin/products#product-media`): đăng nhập Admin, chọn sản phẩm `QA Multi`, tải ảnh mẫu chạy qua `PENDING → PROCESSING → READY`, hiển thị đủ thumbnail 320×240, detail 1200×900 có watermark và nút Áp dụng ảnh, không có lỗi console.
+- Vướng mắc hoặc phần còn thiếu:
+  - Chưa nối API thật `BE-02`–`BE-04` (thuộc phạm vi `FE-02`).
+- Bước tiếp theo:
+  - Nhóm review `FE-01`; chuẩn bị `FE-03` (hiển thị `awsPrimaryImage` ở thẻ/chi tiết sản phẩm) và nối API thật ở `FE-02` sau khi `BE-02`–`BE-04` sẵn sàng.
+
 ## FE-CHECKOUT-SMART-FLOW: Tối ưu địa chỉ giao hàng và tự động đề xuất chi nhánh xuất hàng
 
 - Trạng thái: `IN PROGRESS`.
