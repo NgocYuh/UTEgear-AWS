@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-19",
+  "region": "ap-southeast-2",
+  "task": "AWS-06",
+  "result": "PASS",
+  "processor": {
+    "retryAttempts": 2,
+    "maximumEventAgeSeconds": 3600,
+    "onFailureDestination": "SQS Standard",
+    "executionRoleAction": "sqs:SendMessage",
+    "resourceScope": "exact queue ARN"
+  },
+  "queue": {
+    "retentionSeconds": 604800,
+    "visibilityTimeoutSeconds": 60,
+    "longPollSeconds": 20,
+    "encryption": "SSE-SQS"
+  },
+  "probe": {
+    "isolated": true,
+    "applicationDataTouched": false,
+    "retryAttempts": 1,
+    "condition": "RetriesExhausted",
+    "approximateInvokeCount": 2,
+    "errorType": "RuntimeError",
+    "requestPayloadMatched": true,
+    "cleanup": "Probe function, probe log group and exact test message deleted; processor destination and queue retained."
+  },
+  "AWS-07": {
+    "result": "PASS",
+    "evidence": "ket-qua-aws07.json",
+    "completed": "2026-12-19"
+  }
+}
