@@ -27,3 +27,15 @@
 - Chạy lại 13/13 test IMG-01–03 đạt; giữ Hoàn thành theo phạm vi cũ. Chưa phát lại T05 trên AWS dev trong lượt đối soát này.
 - IMG-04 chưa có báo cáo đo theo bộ mẫu; số liệu một ca JPEG AWS-04 chưa đủ để nghiệm thu bộ đo. IMG-05 chưa có bàn giao kết quả đo phụ thuộc IMG-04. Hai task giữ Chưa làm.
 - [Biên bản kiểm tra](../progress-review-2026-12-18.md).
+
+## IMG-06 — Phân loại lỗi thực thi và phục hồi job có kiểm soát
+
+- Ngày kiểm tra: 19/12/2026. Trạng thái: **Chờ kiểm tra** (đã hoàn thiện mã xử lý & unit test cục bộ; chờ review/merge PR và nghiệm thu thực tế trên AWS dev cùng `AWS-06`, `AWS-07` và `BE-06`).
+- Mã nguồn & công cụ phục hồi dev: [`lambda_handler.py`](../../img01/lambda_handler.py), [`recover_job.py`](../../img01/recover_job.py), [`img01/README.md`](../../img01/README.md).
+- Đã làm:
+  - Phân biệt rõ lỗi dữ liệu (`ImageInputError` → ghi `FAILED` và kết thúc bình thường cho `T02`) với lỗi thực thi (`ExecutionFailureError` khi lỗi đọc/ghi S3, exception runtime, hoặc lượt retry gặp job đang `PROCESSING` / `FAILED` lỗi thực thi → ném lỗi ra khỏi `lambda_handler` để AWS Lambda retry và đẩy vào SQS On-failure destination).
+  - Giữ bảo vệ `READY` tuyệt đối (`JOB_ALREADY_READY` → trả `SKIPPED` bình thường cho `T05`), giữ `JOB_TERMINAL_INPUT_ERROR` trả `SKIPPED` khi phát lại ảnh lỗi dữ liệu.
+  - Bổ sung `attemptId` (UUID v4) mỗi lần claim `PENDING → PROCESSING`; `_transition` kiểm tra đồng thời `status`, `processingStartedAt` và `attemptId`, đồng thời `REMOVE #error` khi chuyển `READY`.
+  - Xây dựng [`recover_job.py`](../../img01/recover_job.py) hỗ trợ trích `requestPayload` từ bản ghi SQS On-failure (từ chối envelope SQS thô) và mở lại có điều kiện job `PROCESSING` treo hoặc `FAILED` lỗi thực thi về `PENDING` (ghi `errorHistory`, tăng `recoveryCount`, dọn `processingStartedAt`/`attemptId`/`outputs`/`outputKeys`/`error`, từ chối `READY` và lỗi dữ liệu ảnh).
+- Kết quả kiểm thử (`python -m unittest discover -s img01 -p "test_*.py" -v`): **21/21 test đạt** (`test_lambda_handler.py` 10 test, `test_recover_job.py` 3 test, `test_input_validation.py` 5 test, `test_image_processing.py` 3 test). Bao gồm ca `lambda_handler` truyền lỗi thực thi ra runtime, retry trên `PROCESSING` không trả `SKIPPED`, lượt cũ mang `attemptId` cũ bị từ chối sau phục hồi, trích `requestPayload` SQS và phục hồi về `READY` không còn `error`.
+- Phần còn thiếu: phối hợp TV2 (Huy) cấu hình `AWS-06` (SQS On-failure), TV1 (Sơn) đối chiếu `attemptId` ở `BE-06` và chạy nghiệm thu `AWS-07` (`T06`–`T07`) trên AWS dev (Free Plan).

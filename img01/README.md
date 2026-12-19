@@ -21,3 +21,11 @@ python -m unittest discover -s img01 -p 'test_*.py' -v
 `lambda_handler.py` xử lý S3 ObjectCreated cho `jobs/{jobId}/original`: chỉ nhận job PENDING có inputKey khớp, cập nhật có điều kiện thành PROCESSING và ghi `processingStartedAt`, đọc/kiểm tra ảnh, PUT cả hai ảnh riêng tư vào bucket output, sau đó mới cập nhật có điều kiện thành READY cùng metadata. Ảnh hỏng hoặc lỗi ghi ảnh chuyển FAILED và có mã lỗi. Event lặp, object khác bucket hoặc job đã đổi trạng thái được bỏ qua. Nếu backend đã đánh dấu timeout, Lambda không ghi READY muộn.
 
 AWS-02 đã đóng gói các file `input_validation.py`, `image_processing.py`, `lambda_handler.py`, `watermark.png` cùng dependencies trong `requirements-lambda.txt`; handler là `lambda_handler.lambda_handler`. Cấu hình môi trường `INPUT_BUCKET`, `OUTPUT_BUCKET`, `JOBS_TABLE`, role Lambda, timeout 60 giây và trigger S3 input được ghi tại [quy trình AWS-02–04](../aws02-04/van-hanh.md). Không ghi thông tin đăng nhập trong mã. AWS-04 đã nghiệm thu độc lập trên tài khoản thật.
+
+## IMG-06 — Phân loại lỗi thực thi & phục hồi job dev có kiểm soát
+
+- `lambda_handler.py` tách rõ hai nhóm lỗi:
+  - Lỗi dữ liệu ảnh (`ImageInputError`: `INVALID_IMAGE`, `UNSUPPORTED_FORMAT`, `IMAGE_TOO_LARGE`, `FILE_TOO_LARGE`): ghi `FAILED` kèm mã lỗi và kết thúc bình thường (`T02`).
+  - Lỗi thực thi (`ExecutionFailureError`: lỗi đọc/ghi S3, lỗi runtime ngoài ý muốn, hoặc lượt retry gặp job đang kẹt ở `PROCESSING` / `FAILED` lỗi thực thi): không trả `SKIPPED` thành công; ném lỗi để AWS Lambda retry bất đồng bộ và đẩy invocation record sang SQS On-failure destination (`T06`).
+- Mỗi lần claim `PENDING → PROCESSING` cấp `attemptId` mới; cập nhật `READY`/`FAILED` kiểm tra cả `status`, `processingStartedAt` và `attemptId`, đồng thời `REMOVE #error` khi về `READY`.
+- `recover_job.py` (công cụ dev ngoài gói Lambda) dùng để trích `requestPayload` từ bản ghi SQS On-failure và mở lại có điều kiện job `PROCESSING` treo hoặc `FAILED` lỗi thực thi về `PENDING` cùng `jobId` (không mở lại job `READY` hoặc lỗi ảnh, không ghi đè ảnh gốc S3 hay PostgreSQL).
