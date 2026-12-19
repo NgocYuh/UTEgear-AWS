@@ -1,0 +1,86 @@
+{
+  "task": "AWS-07",
+  "owner": "Huy (TV2)",
+  "date": "2026-12-19",
+  "region": "ap-southeast-2",
+  "result": "PASS",
+  "source": {
+    "mainCommit": "5ed739c",
+    "IMG-06": "PR #22",
+    "localImageTests": 22
+  },
+  "isolation": {
+    "privateBuckets": 2,
+    "separateDynamoDBTable": true,
+    "separateLambdaAndRole": true,
+    "productionProcessorModified": false,
+    "supabaseTouched": false,
+    "freePlanUpgrade": false
+  },
+  "devConfiguration": {
+    "timeoutFailureSeconds": 5,
+    "timeoutAfterFixSeconds": 30,
+    "maximumRetryAttempts": 1,
+    "maximumEventAgeSeconds": 120,
+    "waitedForEventAgeAndOldExecution": true
+  },
+  "acceptance": {
+    "realRuntimeTimeoutAfterProcessingClaim": true,
+    "cloudwatchRetryError": "PROCESSING_UNRESOLVED",
+    "sqsCondition": "RetriesExhausted",
+    "approximateInvokeCount": 2,
+    "requestPayloadMatchesOriginal": true,
+    "sameJobIdRecovered": true,
+    "newAttemptId": true,
+    "recoveryCount": 1,
+    "finalStatus": "READY",
+    "errorRemoved": true,
+    "exactlyTwoOutputs": true,
+    "readyDuplicateSkipped": true,
+    "reopenReadyRejected": true
+  },
+  "outputs": {
+    "detail.jpg": {
+      "bytes": 9872,
+      "sha256": "ff0511a61684b591619c81400e0df49ef783649513d2a0aceb3ce0f7bedabddd",
+      "width": 640,
+      "height": 360,
+      "referencePixelMAE": 0.0,
+      "jpeg": true
+    },
+    "thumbnail.jpg": {
+      "bytes": 2857,
+      "sha256": "0ee4ede03134dbc810760f6449cd3d66b745d02b37ffa90756b34cf1d6a9668c",
+      "width": 320,
+      "height": 180,
+      "referencePixelMAE": 0.0,
+      "jpeg": true
+    }
+  },
+  "cleanup": {
+    "removed": [
+      "matching SQS test message",
+      "dev Lambda",
+      "dev bucket input",
+      "dev bucket output",
+      "dev DynamoDB table",
+      "dev log group",
+      "dev IAM role and inline policy"
+    ],
+    "sharedProcessorChanged": false,
+    "sharedQueueRetained": true,
+    "verification": {
+      "function": "absent",
+      "role": "absent",
+      "table": "absent",
+      "inputBucket": "absent",
+      "outputBucket": "absent",
+      "logGroup": "absent",
+      "existingProcessorConfig": "unchanged: retry 2, max age 3600, same queue"
+    }
+  },
+  "limits": [
+    "Dev cloud acceptance only; BE-06/FE-06 remain separate.",
+    "IMG-06 is not deployed to the existing website processor by this task."
+  ]
+}
