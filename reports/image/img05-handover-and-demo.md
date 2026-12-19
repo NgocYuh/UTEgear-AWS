@@ -29,7 +29,7 @@ Toàn bộ mã Lambda xử lý ảnh nằm trong [`img01/`](../../img01/README.m
    ```powershell
    python img01/measure_images.py
    ```
-3. Đóng gói lại file ZIP cho Lambda Python 3.12 x86_64 và bàn giao cho TV2 (Huy) cập nhật lên AWS theo [`aws02-04/van-hanh.md`](../../aws02-04/van-hanh.md):
+3. Đóng gói lại file ZIP cho Lambda Python 3.12 x86_64 và bàn giao cho TV2 (Huy) cập nhật lên AWS theo [`docs/aws/aws-02-04/van-hanh.md`](../../docs/aws/aws-02-04/van-hanh.md):
    ```powershell
    python -m pip download -r img01/requirements-lambda.txt --only-binary=:all: --platform manylinux2014_x86_64 --python-version 312 --implementation cp --abi cp312 -d .build/aws02/wheels
    python scripts/build-image-lambda.py
@@ -59,7 +59,7 @@ Toàn bộ mã Lambda xử lý ảnh nằm trong [`img01/`](../../img01/README.m
 - **Nhóm ảnh kích thước lớn (> 320 px, 7 ảnh):** Tỷ lệ giảm gộp đạt **99,19%**; riêng 3 ảnh sản phẩm gaming gear PNG ~2 MiB (`hero`, `mouse`, `headset`) đều giảm xuống chỉ còn **7,7–12,6 KiB** ở bản thumbnail và **~99–104 KiB** ở bản detail có watermark.
 - **Nhận xét kỹ thuật cho hai ảnh nhỏ PNG (`portrait.png` 2,8 KB và `transparent.png` 484 B):** Đây là ảnh đồ họa tổng hợp mảng phẳng nén PNG siêu nhỏ (< 3 KB). Khi xuất sang JPEG có nền trắng và header Huffman chuẩn, dung lượng file tăng nhẹ lên ~1,5–3 KB — điều này bình thường với ảnh icon/đồ họa tổng hợp siêu nhỏ và không ảnh hưởng mục tiêu tiết kiệm băng thông cho ảnh chụp sản phẩm thực tế.
 - **Thời gian xử lý cục bộ (Python/Pillow trên Windows):** Trung vị **42,47 ms** (nhanh nhất **12,51 ms**, chậm nhất **313,30 ms** cho ảnh 1536×1024).
-- **Đối chiếu với AWS thật (`AWS-04`):** Trong [`aws02-04/ket-qua-nghiem-thu.json`](../../aws02-04/ket-qua-nghiem-thu.json), mẫu `landscape.jpg` (8.884 byte) chạy qua S3 → Lambda trên `ap-southeast-2` tạo đúng `thumbnail.jpg` **2.857 byte (320×180)** và `detail.jpg` **9.872 byte (640×360)** — khớp chính xác từng byte với kết quả đo cục bộ. *(Lưu ý: thời gian end-to-end từ upload S3 tới `READY` trên AWS thật cần đo trực tiếp trên phiên AWS của nhóm khi chạy nghiệm thu tích hợp).*
+- **Đối chiếu với AWS thật (`AWS-04`):** Trong [`docs/aws/aws-02-04/ket-qua-nghiem-thu.json`](../../docs/aws/aws-02-04/ket-qua-nghiem-thu.json), mẫu `landscape.jpg` (8.884 byte) chạy qua S3 → Lambda trên `ap-southeast-2` tạo đúng `thumbnail.jpg` **2.857 byte (320×180)** và `detail.jpg` **9.872 byte (640×360)** — khớp chính xác từng byte với kết quả đo cục bộ. *(Lưu ý: thời gian end-to-end từ upload S3 tới `READY` trên AWS thật cần đo trực tiếp trên phiên AWS của nhóm khi chạy nghiệm thu tích hợp).*
 
 ---
 
@@ -80,7 +80,7 @@ Kịch bản điều phối v1.4 hiện hành ở [bàn giao chung](../../docs/f
 
 ## 4. Bài tập tự sửa nhanh & Câu hỏi luyện vấn đáp
 
-### Bài tự sửa trực tiếp (theo [`Huong-dan-agent-UTEGear.md`](../../Huong-dan-agent-UTEGear.md))
+### Bài tự sửa trực tiếp (theo [`docs/planning/Huong-dan-agent-UTEGear.md`](../../docs/planning/Huong-dan-agent-UTEGear.md))
 - **Đề bài mẫu:** Đổi kích thước tối đa thumbnail từ `320` px sang `400` px.
   1. Sửa `("thumbnail", 320)` → `("thumbnail", 400)` trong [`img01/image_processing.py`](../../img01/image_processing.py).
   2. Cập nhật kỳ vọng kích thước trong [`img01/test_image_processing.py`](../../img01/test_image_processing.py) (`(320, 180)` → `(400, 225)` v.v.) và [`img01/test_lambda_handler.py`](../../img01/test_lambda_handler.py).

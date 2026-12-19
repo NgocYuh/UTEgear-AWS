@@ -1,6 +1,15 @@
 # Báo cáo
 
-Lưu tài liệu báo cáo theo khu vực `backend/`, `frontend/`, `crawler/`, `testing/` và `final/`.
+Nhật ký hiện hành được chia theo vai trò đồ án AWS. Ghi nhận môn Lập trình Web được lưu riêng, không xóa lịch sử.
+
+- [Backend — Sơn](backend/progress-log.md).
+- [AWS — Huy](aws/progress-log.md).
+- [Xử lý ảnh — Minh](image/progress-log.md).
+- [Frontend — Hương](frontend/progress-log.md).
+- [Tiến độ chung](../docs/planning/Tien-do-AWS-UTEGear.md), [bàn giao deploy](../docs/release/release-handoff-2026-12-19.md).
+- [Biên bản đối soát cũ](reviews) và [nhật ký môn Web](archive/web-course).
+
+`crawler/`, `testing/` và `final/` giữ tài liệu theo mảng tương ứng. Minh chứng hạ tầng nằm trong [docs/aws](../docs/aws/README.md).
 
 ## Nhật ký bắt buộc
 

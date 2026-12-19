@@ -35,7 +35,7 @@ Word chỉ sửa ba đoạn liên quan minh chứng clip/video, giữ nguyên c�
 - Khi GET cùng job trở về PENDING/PROCESSING/FAILED, giao diện thu hồi Blob URL và ẩn preview của lượt trước. Khi READY sau phục hồi, lỗi cũ được xóa và hai preview được tải mới.
 - Kiểm tra thực tế: gây RuntimeError sau claim trên Lambda dev; UI FAILED/PROCESSING_FAILED và giữ ảnh đã áp dụng. SQS nhận bản ghi sau retry. Huy chờ hết cửa sổ async dev, sửa nguyên nhân và dùng `recover_job.py` của IMG-06 mở lại có điều kiện cùng jobId. Giao diện Kiểm tra lại thấy PENDING, không còn lỗi/preview cũ và chưa được Apply. Phát lại requestPayload gốc → Kiểm tra lại thấy READY cùng jobId, hai preview hiện lại; số POST upload không tăng.
 - Kết quả phục hồi không tự Apply. Chỉ khi người quản trị bấm Apply thì ảnh public mới đổi; bấm lại không tăng version. Không thêm endpoint/nút frontend phục hồi SQS. Huy/Minh được phân công vận hành dev thực hiện thao tác đó.
-- Ca runtime thực tế lượt này là RuntimeError, không gọi nó là timeout Lambda. Ca timeout runtime thật đã có trong [AWS-07](../../aws06-07/nghiem-thu-aws07.md). PROCESSING_TIMEOUT và tình huống preview cũ được kiểm tra thêm bằng contract BE-06 trong test frontend.
+- Ca runtime thực tế lượt này là RuntimeError, không gọi nó là timeout Lambda. Ca timeout runtime thật đã có trong [AWS-07](../../docs/aws/aws-06-07/nghiem-thu-aws07.md). PROCESSING_TIMEOUT và tình huống preview cũ được kiểm tra thêm bằng contract BE-06 trong test frontend.
 
 ## Cách Hương kiểm tra thủ công
 

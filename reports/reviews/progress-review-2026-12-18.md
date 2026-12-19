@@ -28,7 +28,7 @@
 - Frontend: PowerShell lấy danh sách `tests/frontend/*.test.mjs` bằng `Get-ChildItem`, truyền danh sách đường dẫn thực vào `node --test`. Kết quả **94/94 đạt**, không bỏ qua. Trong đó `aws-image-jobs.test.mjs` 11 ca, `aws-storefront-images.test.mjs` 5 ca. Đây là test tự động, không phải phiên trình duyệt trên Render.
 - Lambda: `python -m unittest discover -s img01 -p 'test_*.py' -v`: **13/13 đạt**. Bao gồm event lặp, ảnh hỏng, lỗi PUT thứ hai và timeout thắng ghi READY muộn.
 - Backend: Maven `clean verify` **BUILD SUCCESS**, 339 test, 0 failure, 0 error, 4 bỏ qua (thiếu Docker cho PostgreSQL Testcontainers); 335 test thực chạy đạt. Lệnh dùng `-Dmaven.repo.local=C:\Users\HUY\.m2\repository` và `-DargLine=-Dnet.bytebuddy.experimental=true` vì máy đang dùng Java 26. Log thô lưu nội bộ tại `.build/progress-review/`, không commit.
-- Bằng chứng lịch sử AWS: [AWS-04](../aws02-04/ket-qua-nghiem-thu.json), [vận hành](../aws02-04/van-hanh.md), [AWS-05](../aws05/so-do-va-demo.md). Những tệp này phản ánh ngày 06/12; không xác nhận tài nguyên còn chạy hôm nay.
+- Bằng chứng lịch sử AWS: [AWS-04](../../docs/aws/aws-02-04/ket-qua-nghiem-thu.json), [vận hành](../../docs/aws/aws-02-04/van-hanh.md), [AWS-05](../../docs/aws/aws-05/so-do-va-demo.md). Những tệp này phản ánh ngày 06/12; không xác nhận tài nguyên còn chạy hôm nay.
 - Bản nháp FE-05 được đọc tại [commit cf61eed](https://github.com/NgocYuh/UTEgear-AWS/blob/cf61eed/docs/frontend/aws-image-demo-and-handoff.md). Không chép hoặc merge nhánh này trong lần đối soát tài liệu.
 
 ## Phần cần nhóm nghiệm thu tiếp
@@ -40,4 +40,4 @@
 
 ## Bổ sung sau lượt kiểm tra thủ công local
 
-Sau bản đối soát trên, người dùng đã chạy ca hợp lệ bằng Postman và mở trang chi tiết local. Đã ghi nhận POST 202/READY, preview detail, áp dụng ảnh và hai ảnh công khai trả 200. FE-04 đổi từ Chưa làm sang Đang làm; BE-02–05, FE-02–03 giữ Chờ kiểm tra. [Biên bản bổ sung](backend/aws-local-manual-check-2026-12-18.md) nêu rõ phần đã thấy và phần chưa nghiệm thu. Kết quả Maven sau sửa lỗi HTTP: 340 test, 0 lỗi, 4 bỏ qua.
+Sau bản đối soát trên, người dùng đã chạy ca hợp lệ bằng Postman và mở trang chi tiết local. Đã ghi nhận POST 202/READY, preview detail, áp dụng ảnh và hai ảnh công khai trả 200. FE-04 đổi từ Chưa làm sang Đang làm; BE-02–05, FE-02–03 giữ Chờ kiểm tra. [Biên bản bổ sung](../backend/aws-local-manual-check-2026-12-18.md) nêu rõ phần đã thấy và phần chưa nghiệm thu. Kết quả Maven sau sửa lỗi HTTP: 340 test, 0 lỗi, 4 bỏ qua.

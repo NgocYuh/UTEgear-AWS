@@ -11,3 +11,7 @@ tests/
 *.zip
 .env*
 src/main/resources/application-local.properties
+
+# Local worktrees, cached evidence and Lambda source are not part of the web image
+.build/
+img01/

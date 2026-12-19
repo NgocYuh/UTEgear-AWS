@@ -1,6 +1,6 @@
 # AWS-02–04 — Triển khai, vận hành và nghiệm thu độc lập
 
-Cấu hình đã kiểm tra ngày 06/12/2026 trên project Future Unicorn, Region `ap-southeast-2`. Mã xử lý ở [`img01/`](../img01/README.md); [biên bản nghiệm thu](ket-qua-nghiem-thu.json) đã che account ID, tên resource và jobId để công khai trên GitHub. Bản đầy đủ được giữ cục bộ trong `.build/private-aws-evidence/`, không push.
+Cấu hình đã kiểm tra ngày 06/12/2026 trên project Future Unicorn, Region `ap-southeast-2`. Mã xử lý ở [`img01/`](../../../img01/README.md); [biên bản nghiệm thu](ket-qua-nghiem-thu.json) đã che account ID, tên resource và jobId để công khai trên GitHub. Bản đầy đủ được giữ cục bộ trong `.build/private-aws-evidence/`, không push.
 
 ## Cấu hình đang chạy
 

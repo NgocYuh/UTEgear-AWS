@@ -12,7 +12,7 @@ Tài liệu này dùng cùng kế hoạch đồ án đề tài 19 v1.3 và quy �
 
 ## Cập nhật sau mỗi task
 
-- Sau khi hoàn thành phần thực hiện, cập nhật ngay đúng mã task trong `Tien-do-AWS-UTEGear.md`. Ghi người làm, ngày, trạng thái, kết quả và link minh chứng. Nếu còn chờ review, merge hoặc kiểm tra lại, ghi **Chờ kiểm tra**. Khi đạt tiêu chí nghiệm thu, chuyển sang **Hoàn thành**.
+- Sau khi hoàn thành phần thực hiện, cập nhật ngay đúng mã task trong `docs/planning/Tien-do-AWS-UTEGear.md`. Ghi người làm, ngày, trạng thái, kết quả và link minh chứng. Nếu còn chờ review, merge hoặc kiểm tra lại, ghi **Chờ kiểm tra**. Khi đạt tiêu chí nghiệm thu, chuyển sang **Hoàn thành**.
 - Nếu đang bị chặn hoặc bàn giao cho người khác, ghi lý do hoặc người phụ trách mới trên cùng dòng. Khi làm trong repo, ghi chi tiết vào nhật ký vai trò theo AGENTS.md và dẫn link từ bảng chung.
 - Khi bàn giao, nêu dòng tiến độ đã cập nhật. Nếu checkout chưa có file tiến độ chung, trả về nội dung chính xác của dòng cần cập nhật để người phụ trách ghi ngay.
 

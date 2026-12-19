@@ -32,3 +32,8 @@ Thumbs.db
 .agents/
 .local-reference/
 skills-lock.json
+
+# Local Python caches and Office lock files
+**/__pycache__/
+*.py[cod]
+~$*.docx

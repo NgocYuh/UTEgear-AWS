@@ -2,6 +2,8 @@
 
 Các quy tắc này áp dụng cho toàn bộ repository UTEGear.
 
+Tài liệu hiện hành bắt đầu ở `docs/README.md`; kế hoạch và bảng tiến độ nằm trong `docs/planning/`. Nhật ký AWS giữ ở `reports/backend/`, `reports/frontend/`, `reports/aws/` và `reports/image/`. Ghi nhận môn Web cũ chỉ để tra cứu trong `reports/archive/web-course/`.
+
 1. Không commit secret, mật khẩu, token, database URL thật hoặc API secret.
 2. Không chỉnh sửa trực tiếp migration Flyway đã merge; tạo migration mới cho mọi thay đổi schema.
 3. Không dùng `spring.jpa.hibernate.ddl-auto=update`; schema dùng chung do Flyway quản lý.
@@ -30,12 +32,15 @@ Các quy tắc này áp dụng cho toàn bộ repository UTEGear.
 
 ## Phân công bắt buộc
 
-- Backend: `@NgocYuh`. Phụ trách PostgreSQL/Supabase, Flyway, entity, repository, service,
+- Backend: Sơn (TV1). Phụ trách PostgreSQL/Supabase, Flyway, entity, repository, service,
   controller, DTO/API, JWT, Spring Security, Cloudinary phía server, WebSocket phía server,
   crawler/import và kiểm thử backend.
-- Frontend: `@trongsonho`. Phụ trách Thymeleaf, layouts/fragments, Bootstrap, CSS/JavaScript,
+- AWS: Huy (TV2). Phụ trách hạ tầng, IAM, vận hành và bàn giao môi trường AWS.
+- Lambda xử lý ảnh: Minh (TV3). Phụ trách mã xử lý ảnh, thông số ảnh và recovery theo kế hoạch.
+- Frontend: Hương (TV4). Phụ trách Thymeleaf, layouts/fragments, Bootstrap, CSS/JavaScript,
   giao diện các trang, gọi API, validation phía client, WebSocket client, responsive,
   accessibility và kiểm thử frontend.
+- Phân công tên người theo kế hoạch AWS không tự suy ra tài khoản GitHub. CODEOWNERS giữ vai trò định tuyến review; không tự thêm username chưa được nhóm cung cấp.
 - Nếu danh tính hoặc vai trò này không còn được ghi rõ trong repository, phải hỏi người dùng
   trước khi phân công; không tự suy đoán ai là Backend hoặc Frontend.
 - Không giao một task vừa sửa nghiệp vụ backend vừa xây giao diện frontend. Nếu cần thay đổi

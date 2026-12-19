@@ -64,7 +64,7 @@ AWS vẫn giữ Free Plan. Nếu Console yêu cầu nâng gói cho một thao t�
 
 ## 3. Checklist triển khai và nghiệm thu
 
-**Đối soát cuối 19/12/2026:** Huy xác nhận đã cấu hình AWS credential và upload Render hoạt động; minh chứng FE-04/06 đọc thumbnail/detail trên Render được 200. Chưa đối chiếu danh tính/policy thực tế của Render hoặc nghiệm thu đầy đủ admin trên bản deploy cuối. Không yêu cầu gửi secret vào chat. [Bàn giao cuối](../reports/release-handoff-2026-12-19.md). Phát hiện 503 dưới đây là lịch sử đầu ngày, đã có minh chứng đọc ảnh thành công sau đó.
+**Đối soát cuối 19/12/2026:** Huy xác nhận đã cấu hình AWS credential và upload Render hoạt động; minh chứng FE-04/06 đọc thumbnail/detail trên Render được 200. Chưa đối chiếu danh tính/policy thực tế của Render hoặc nghiệm thu đầy đủ admin trên bản deploy cuối. Không yêu cầu gửi secret vào chat. [Bàn giao cuối](../../release/release-handoff-2026-12-19.md). Phát hiện 503 dưới đây là lịch sử đầu ngày, đã có minh chứng đọc ảnh thành công sau đó.
 
 Lịch sử kiểm tra HTTP đầu ngày 19/12: service Render thử đã có, API sản phẩm hoạt động nhưng ảnh AWS trả 503. Cần đối chiếu giá trị năm biến AWS, `SPRING_PROFILES_ACTIVE=prod`, credential và commit deploy trước khi nghiệm thu. Ảnh Environment chưa hiển thị tên biến `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` hoặc `AWS_ROLE_ARN`; không mặc định các biến đó đã được cấu hình. Không yêu cầu người dùng gửi giá trị secret lên chat.
 

@@ -10,7 +10,7 @@ Theo nội dung môn học người dùng cung cấp, các phần đã được 
 
 Các ý tưởng dưới đây không được nêu trực tiếp trong danh sách đó. Việc được công nhận là sáng tạo hoặc tính điểm vẫn phụ thuộc đề project và tiêu chí của giảng viên. Không cần dùng công nghệ mới để tạo ra nghiệp vụ có giá trị riêng.
 
-UTEGear hiện có nền tảng catalog, biến thể, tồn kho theo chi nhánh, wishlist, cart, đặt hàng, thông báo đơn qua WebSocket và crawler/import. Tham khảo [tổng quan kiến trúc](architecture/system-overview.md) và [hợp đồng endpoint](api/endpoint-contract.md) khi chốt phạm vi; sự xuất hiện trong contract không đồng nghĩa endpoint đã được triển khai.
+UTEGear hiện có nền tảng catalog, biến thể, tồn kho theo chi nhánh, wishlist, cart, đặt hàng, thông báo đơn qua WebSocket và crawler/import. Tham khảo [tổng quan kiến trúc](../../architecture/system-overview.md) và [hợp đồng endpoint](../../api/endpoint-contract.md) khi chốt phạm vi; sự xuất hiện trong contract không đồng nghĩa endpoint đã được triển khai.
 
 ## 2. Danh sách tổng hợp
 

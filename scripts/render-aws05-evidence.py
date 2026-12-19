@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "aws05"
+OUT = ROOT / "docs" / "aws" / "aws-05"
 DATA = json.loads((OUT / "evidence-live.json").read_text(encoding="utf-8"))
 CHECKS = DATA["configuration"]["checks"]
 ACCEPTANCE = DATA["acceptance"]["checks"]
@@ -121,7 +121,7 @@ def iam_evidence():
     account = invoke["Condition"]["StringEquals"]["AWS:SourceAccount"]
     box(draw, (70, 805, 1730, 915), "Lambda resource policy - quyền S3 gọi function",
         ["Principal: s3.amazonaws.com | SourceArn: " + source + " | SourceAccount: " + account], GREEN)
-    footer(draw, "Nguồn: aws05/evidence-live.json | Thời điểm: " + DATA["configuration"]["observedAtUtc"], 951)
+    footer(draw, "Nguồn: docs/aws/aws-05/evidence-live.json | Thời điểm: " + DATA["configuration"]["observedAtUtc"], 951)
     image.save(OUT / "minh-chung-iam.png")
 
 
@@ -144,7 +144,7 @@ def trigger_evidence():
         ["jobId: " + failed["jobId"],
          "error.code: " + failed["errorCode"] + " | S3 output: 0 object",
          "CloudWatch: result=FAILED, code=INVALID_IMAGE"], RED)
-    footer(draw, "Nguồn: aws05/evidence-live.json | Thời điểm: " + DATA["acceptance"]["observedAtUtc"], 925)
+    footer(draw, "Nguồn: docs/aws/aws-05/evidence-live.json | Thời điểm: " + DATA["acceptance"]["observedAtUtc"], 925)
     image.save(OUT / "minh-chung-trigger.png")
 
 

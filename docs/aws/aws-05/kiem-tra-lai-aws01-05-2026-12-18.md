@@ -20,4 +20,4 @@ Lượt kiểm tra chỉ đọc AWS thật, Region `ap-southeast-2`, đúng tài
 4. Revision triển khai cần có bản sửa HTTP runtime. Bổ sung đối chiếu ngày 19/12: bản sửa đã vào main qua PR #19, merge `896124c`; dùng revision này hoặc mới hơn có fix để deploy.
 5. Kiểm tra từ chính Render: tạo/đọc job và object tương ứng, kết nối bằng quyền giới hạn, lưu minh chứng đã che bí mật. Sơn phối hợp xác nhận API; Huy chịu trách nhiệm phần môi trường/quyền/bàn giao.
 
-Xem [bàn giao AWS-01](../aws01-kiem-tra/springboot-render-handoff.md) và [biên bản role hạn chế](../aws01-kiem-tra/springboot-scoped-check.json). AWS-06/07 của v1.4 là phần phát sinh riêng, vẫn Chưa làm; không tính chúng vào việc đóng AWS-01–05.
+Xem [bàn giao AWS-01](../aws-01/springboot-render-handoff.md) và [biên bản role hạn chế](../aws-01/springboot-scoped-check.json). AWS-06/07 của v1.4 là phần phát sinh riêng, vẫn Chưa làm; không tính chúng vào việc đóng AWS-01–05.

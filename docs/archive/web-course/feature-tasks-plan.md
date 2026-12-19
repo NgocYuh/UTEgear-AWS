@@ -1,7 +1,7 @@
 # Kế hoạch Phân công & Chi tiết Task cho 2 Tính năng Mở rộng
 
 Ngày lập: 18/10/2026  
-Tài liệu tham chiếu: [`docs/feature-ideas.md`](feature-ideas.md), [`AGENTS.md`](../AGENTS.md), [`docs/architecture/system-overview.md`](architecture/system-overview.md), [`docs/api/endpoint-contract.md`](api/endpoint-contract.md).
+Tài liệu tham chiếu: [`docs/archive/web-course/feature-ideas.md`](feature-ideas.md), [`AGENTS.md`](../../../AGENTS.md), [`docs/architecture/system-overview.md`](../../architecture/system-overview.md), [`docs/api/endpoint-contract.md`](../../api/endpoint-contract.md).
 
 ---
 
@@ -14,7 +14,7 @@ Nhóm thống nhất chọn **2 tính năng mở rộng** kết hợp giữa tr�
 
 ### Bảng phân bổ tổng thể (Cân bằng khối lượng 50% – 50%)
 
-Theo quy tắc trong [`AGENTS.md`](../AGENTS.md), công việc được tách bạch hoàn toàn theo vai trò **Backend (`@NgocYuh`)** và **Frontend (`@trongsonho`)**, không gộp chung sửa nghiệp vụ backend và giao diện frontend trong cùng một task/branch/PR:
+Theo quy tắc trong [`AGENTS.md`](../../../AGENTS.md), công việc được tách bạch hoàn toàn theo vai trò **Backend (`@NgocYuh`)** và **Frontend (`@trongsonho`)**, không gộp chung sửa nghiệp vụ backend và giao diện frontend trong cùng một task/branch/PR:
 
 | Task ID | Tính năng | Vai trò & Phụ trách | Branch dự kiến | Tỷ trọng độ khó | Task liên kết |
 |---|---|---|---|---|---|
@@ -42,7 +42,7 @@ flowchart LR
 
 ## 2. Nguyên tắc Bắt buộc khi Triển khai
 
-Cả hai thành viên phải tuân thủ nghiêm ngặt các quy tắc trong [`AGENTS.md`](../AGENTS.md):
+Cả hai thành viên phải tuân thủ nghiêm ngặt các quy tắc trong [`AGENTS.md`](../../../AGENTS.md):
 
 1. **Contract-First:** Backend (`@NgocYuh`) phải cập nhật `docs/api/model-contract.md`, `docs/api/endpoint-contract.md`, contract chuyên biệt và tạo JSON mẫu trong `docs/api/mock/` trước. Frontend (`@trongsonho`) có thể phát triển song song dựa trên mock data của contract mà không cần chờ endpoint thật hoàn tất.
 2. **Quản lý Schema & Database:**

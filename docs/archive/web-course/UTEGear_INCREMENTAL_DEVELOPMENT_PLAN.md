@@ -84,7 +84,7 @@ Trước khi sửa các file sau, người thực hiện phải báo cho thành 
 - Các file Flyway trong `db/migration/`
 - `layouts/main.html`, header và footer
 - Entity hoặc DTO được cả hai luồng chức năng sử dụng
-- `README.md`, `UTEGear_INCREMENTAL_DEVELOPMENT_PLAN.md`, `AGENTS.md`
+- `README.md`, `docs/archive/web-course/UTEGear_INCREMENTAL_DEVELOPMENT_PLAN.md`, `AGENTS.md`
 
 ## 4. Workflow chuẩn cho mỗi task
 
@@ -220,7 +220,7 @@ khác nhau. Frontend chỉ chờ contract, không chờ entity/service/controlle
   - Tạo cây thư mục dự án.
   - Thêm `.gitignore`, Maven Wrapper, `pom.xml` và class khởi động tối thiểu.
   - Thêm cấu hình example, không chứa secret.
-  - Thêm `README.md`, `PRODUCT.md`, `UTEGear_INCREMENTAL_DEVELOPMENT_PLAN.md` và `AGENTS.md`.
+  - Thêm `README.md`, `docs/archive/web-course/PRODUCT.md`, `docs/archive/web-course/UTEGear_INCREMENTAL_DEVELOPMENT_PLAN.md` và `AGENTS.md`.
 - Không làm:
   - Không thêm entity, controller hoặc giao diện nghiệp vụ.
 - Kiểm tra:

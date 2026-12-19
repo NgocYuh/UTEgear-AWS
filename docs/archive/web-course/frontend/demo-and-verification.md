@@ -2,8 +2,8 @@
 
 DOC-03 — Frontend @trongsonho. Đối chiếu source main `2836a1a` ngày 2026-10-15.
 Thiết lập server, database, tài khoản và dữ liệu QA theo
-[hướng dẫn cài đặt/demo](../setup/setup-and-demo.md) và
-[dữ liệu kiểm thử](../testing/qa-account-data-setup.md). Tài liệu này hướng dẫn thao tác FE.
+[hướng dẫn cài đặt/demo](../../../setup/setup-and-demo.md) và
+[dữ liệu kiểm thử](../../../testing/qa-account-data-setup.md). Tài liệu này hướng dẫn thao tác FE.
 
 ## Các trang có thể demo
 
@@ -31,7 +31,7 @@ việc render được shell admin không chứng minh người dùng có quyề
 
 `/forgot-password` chỉ hiển thị hướng dẫn liên hệ vì chưa có POST recovery. Media được quản lý tại
 `/admin/products#product-media`. Các endpoint chưa triển khai được ghi trong
-[endpoint contract](../api/endpoint-contract.md); không coi chúng là chức năng release đã hoàn tất.
+[endpoint contract](../../../api/endpoint-contract.md); không coi chúng là chức năng release đã hoàn tất.
 
 ## Kịch bản demo customer và admin
 

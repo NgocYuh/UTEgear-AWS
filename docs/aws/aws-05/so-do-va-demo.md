@@ -1,6 +1,6 @@
 # AWS-05 — Sơ đồ, minh chứng hạ tầng và kịch bản demo
 
-Đối chiếu lúc **22:09–22:10 ngày 06/12/2026 (GMT+7)** tại AWS Region `ap-southeast-2`. Đây là phần hạ tầng **đã chạy và đã nghiệm thu trực tiếp**. Nguồn kiểm tra là [snapshot AWS API đã che định danh](evidence-live.json) và [biên bản AWS-04 đã che định danh](../aws02-04/ket-qua-nghiem-thu.json). Các hình dưới đây được dựng từ kết quả AWS API, **không phải ảnh chụp màn hình AWS Console**. Tên resource và jobId trong bản công khai là placeholder; bản đầy đủ chỉ lưu cục bộ ở `.build/private-aws-evidence/` và không được push.
+Đối chiếu lúc **22:09–22:10 ngày 06/12/2026 (GMT+7)** tại AWS Region `ap-southeast-2`. Đây là phần hạ tầng **đã chạy và đã nghiệm thu trực tiếp**. Nguồn kiểm tra là [snapshot AWS API đã che định danh](evidence-live.json) và [biên bản AWS-04 đã che định danh](../aws-02-04/ket-qua-nghiem-thu.json). Các hình dưới đây được dựng từ kết quả AWS API, **không phải ảnh chụp màn hình AWS Console**. Tên resource và jobId trong bản công khai là placeholder; bản đầy đủ chỉ lưu cục bộ ở `.build/private-aws-evidence/` và không được push.
 
 ## Sơ đồ hạ tầng đã chạy
 
@@ -27,7 +27,7 @@ Bucket input `INPUT_BUCKET_REDACTED` có notification `s3:ObjectCreated:*`, pref
 | [Trigger và hai ca nghiệm thu](minh-chung-trigger.png) | Bộ lọc event của S3; job hợp lệ READY có hai output; job ảnh hỏng FAILED/INVALID_IMAGE không có output | S3 `GetBucketNotificationConfiguration`, `HeadObject`, `ListObjectsV2`; DynamoDB `GetItem`; CloudWatch `FilterLogEvents` |
 | [Sơ đồ PNG](so-do-ha-tang.png) | Thành phần và luồng đang chạy, dùng được trong slide | Tổng hợp từ [snapshot](evidence-live.json) |
 
-Snapshot ghi tên resource, cấu hình quyền, trạng thái và log của **hai job thử**, không chứa khóa truy cập hay ảnh người dùng. Bằng chứng ảnh thật: output JPEG 320×180 và 640×360 đã tải về, mở được; detail có watermark. Xem [AWS-04](../aws02-04/van-hanh.md#kiểm-tra-và-tra-log).
+Snapshot ghi tên resource, cấu hình quyền, trạng thái và log của **hai job thử**, không chứa khóa truy cập hay ảnh người dùng. Bằng chứng ảnh thật: output JPEG 320×180 và 640×360 đã tải về, mở được; detail có watermark. Xem [AWS-04](../aws-02-04/van-hanh.md#kiểm-tra-và-tra-log).
 
 ## Demo IAM và trigger trong AWS Console
 

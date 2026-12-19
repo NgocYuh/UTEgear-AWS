@@ -1,10 +1,20 @@
-# UTEGear
+# UTEGear-AWS
 
-[![Backend CI](https://github.com/NgocYuh/UTEGear/actions/workflows/backend-ci.yml/badge.svg)](https://github.com/NgocYuh/UTEGear/actions/workflows/backend-ci.yml)
+[![Backend CI](https://github.com/NgocYuh/UTEgear-AWS/actions/workflows/backend-ci.yml/badge.svg)](https://github.com/NgocYuh/UTEgear-AWS/actions/workflows/backend-ci.yml)
 
-> Đồ án cuối kỳ môn Lập trình Web — Hệ thống thương mại điện tử chuyên biệt Gaming Gear & Chuỗi cửa hàng công nghệ.
+> Đồ án Điện toán đám mây: tự động tạo thumbnail và watermark trên nền website UTEGear.
 
-## Đề tài
+Luồng ảnh: **S3 input → Lambda → S3 output**, DynamoDB lưu trạng thái, CloudWatch ghi log và SQS lưu bản ghi lỗi sau retry. Dữ liệu website tiếp tục dùng Supabase, ảnh cũ giữ Cloudinary.
+
+## Bắt đầu tại đây
+
+- [Mục lục tài liệu](docs/README.md).
+- [Tiến độ nhóm](docs/planning/Tien-do-AWS-UTEGear.md) và [kế hoạch v1.4](docs/planning/Ke-hoach-cuoi-ky-AWS-UTEGear-v1.4.docx).
+- [Hạ tầng và vận hành AWS](docs/aws/README.md).
+- [Demo 6 phút](docs/frontend/aws-image-demo-and-handoff.md) và [bàn giao deploy](docs/release/release-handoff-2026-12-19.md).
+- [Nhật ký hiện hành](reports/README.md); [tài liệu môn Web/kế hoạch cũ](docs/archive/README.md).
+
+## Nền tảng website được tái sử dụng
 
 Xây dựng website thương mại điện tử UTEGear theo mô hình chuỗi cửa hàng bán lẻ công nghệ chuyên biệt (B2C), phục vụ sinh viên, game thủ và người dùng đam mê công nghệ.
 
@@ -52,18 +62,19 @@ Xây dựng website thương mại điện tử UTEGear theo mô hình chuỗi c
 ## Cấu trúc dự án
 
 - `src/`: ứng dụng Spring Boot, tài nguyên Thymeleaf và kiểm thử.
+- `img01/`: Lambda xử lý ảnh, công cụ recovery và mẫu ảnh; giữ đường dẫn để không ảnh hưởng đóng gói.
 - `crawler/`: công cụ hỗ trợ thu thập dữ liệu ban đầu; không phải dịch vụ chạy liên tục.
-- `docs/`: tài liệu kiến trúc, hợp đồng dữ liệu/API, giao diện và quy trình nhóm.
+- `docs/`: kế hoạch, tiến độ, AWS, demo và tài liệu kiến trúc/API; bắt đầu từ `docs/README.md`.
 - `scripts/`: hướng dẫn script cơ sở dữ liệu và nhập sản phẩm.
-- `reports/`: báo cáo theo từng mảng và nhật ký tiến độ riêng của Backend/Frontend.
+- `reports/`: nhật ký AWS hiện hành, số liệu và biên bản; lịch sử môn Web ở `reports/archive/`.
 - `.github/`: CI và CODEOWNERS.
 
-## Phân công nhóm
+## Phân công đồ án AWS
 
-- Backend (`@NgocYuh`): database/Flyway, Java backend, API, security, tích hợp dịch vụ phía
-  server, crawler/import và backend test.
-- Frontend (`@trongsonho`): Thymeleaf, Bootstrap, CSS/JavaScript, gọi API, WebSocket client,
-  responsive, accessibility và frontend test.
+- Sơn (TV1): backend Spring Boot.
+- Huy (TV2): hạ tầng và vận hành AWS.
+- Minh (TV3): Lambda xử lý ảnh.
+- Hương (TV4): giao diện và kiểm thử trình duyệt.
 
 Backend công bố model contract, endpoint contract và JSON mẫu trước. Frontend dùng các JSON
 mẫu để làm giao diện song song; việc nối API thật được thực hiện ở task tích hợp riêng.
@@ -115,7 +126,7 @@ Trên Windows, thay `./mvnw` bằng `mvnw.cmd`.
 Xem [hướng dẫn cài đặt và demo](docs/setup/setup-and-demo.md) để cấu hình Supabase, Cloudinary,
 Flyway và tài khoản QA an toàn. Hướng dẫn không chứa credential thật.
 
-Xem [kế hoạch phát triển](UTEGear_INCREMENTAL_DEVELOPMENT_PLAN.md), [quy trình nhóm](docs/team/workflow.md) và
+Xem [kế hoạch phát triển](docs/archive/web-course/UTEGear_INCREMENTAL_DEVELOPMENT_PLAN.md), [quy trình nhóm](docs/team/workflow.md) và
 [hướng dẫn đóng góp](CONTRIBUTING.md) trước khi bắt đầu một task.
 
 Backend cập nhật [nhật ký Backend](reports/backend/progress-log.md); Frontend cập nhật
