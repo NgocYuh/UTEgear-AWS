@@ -2,35 +2,30 @@
 
 ## FE-04: Kiểm thử toàn luồng tại trình duyệt
 
-- Trạng thái: `IN PROGRESS`.
-- Phụ trách theo kế hoạch: TV4 (Hương). Ngày cập nhật: 2026-12-18.
-- Đã quan sát ảnh trình duyệt do người dùng gửi: trang chi tiết local hiển thị ảnh AWS có watermark và thumbnail mới cạnh ảnh Cloudinary cũ. Upload và Apply trong lượt này được thực hiện bằng Postman, chưa xác nhận qua form admin.
-- Chưa nghiệm thu toàn bộ T01–T04 trên trình duyệt, các vị trí FE-03, môi trường Render hoặc video. Không dùng một ảnh trang chi tiết để đánh dấu hoàn tất task.
-- [Biên bản kiểm tra local](../backend/aws-local-manual-check-2026-12-18.md).
+- Phụ trách: TV4 (Hương). Ngày cập nhật: 19/12/2026. Trạng thái nghiệm thu chức năng: **Hoàn thành**; thay đổi báo cáo trên branch `task/fe-06-recovery-ui`, chưa merge.
+- Đã kiểm tra form admin bằng Chromium thật, Spring Boot/BE-06 thật, H2 tách biệt và S3/Lambda/DynamoDB/SQS thật: T01 hợp lệ, T02 ảnh hỏng/giới hạn, T03 Apply/storefront/fallback, T04 Guest/CUSTOMER; 1440/768/390 px, không lỗi JavaScript chưa bắt.
+- Render chỉ đọc public API/ảnh AWS và ảnh Cloudinary cũ, đều đạt; không upload/Apply hoặc thay Supabase. Không ghi kết quả dev thành kết quả mutation trên Render.
+- [Biên bản](fe04-fe06-acceptance-2026-12-19.md), [JSON kiểm tra](fe04-fe06-acceptance-2026-12-19.json). Bằng chứng gốc cục bộ trong `.build/fe06-browser-accepted/` và `.build/fe06-render-evidence/`.
 
 ## FE-05: Điều phối demo và bàn giao phần giao diện
 
-- Trạng thái: `IN PROGRESS` (đã hoàn tất checklist trình duyệt, kịch bản chuyển người 6 phút, bảng file/hàm bàn giao, câu hỏi vấn đáp và biểu mẫu `FE-04`; còn quay clip dự phòng sau khi chạy xong `FE-04` trên Render bật AWS thật).
-- Branch: `docs/fe-05-aws-demo-handoff` (kế thừa `feat/fe-03-aws-storefront-images`).
-- Phụ trách theo kế hoạch AWS: TV4 (Hương).
-- Ngày cập nhật: 2026-12-18.
-- Phạm vi: `docs/frontend/aws-image-demo-and-handoff.md`, `Tien-do-AWS-UTEGear.md`, `reports/frontend/progress-log.md`.
-- Đã làm:
-  - Soạn bộ tài liệu bàn giao và điều phối demo tại [docs/frontend/aws-image-demo-and-handoff.md](../../docs/frontend/aws-image-demo-and-handoff.md): bảng đối chiếu file/hàm `FE-01`–`FE-03`, checklist trình duyệt trước 15 phút, kịch bản demo 6 phút phân rõ nhịp chuyển giữa TV1–TV4, biểu mẫu ghi minh chứng `FE-04` (T01–T04), câu hỏi vấn đáp trọng tâm và gợi ý bài sửa nhỏ trực tiếp.
-- Kiểm thử tổng hợp sau khi hoàn thiện `FE-02` + `FE-03` + `FE-05`:
-  - `git diff --check`: `PASS`.
-  - `node --test tests/frontend/*.test.mjs`: **94/94 PASS**.
-  - `.\mvnw.cmd -B --no-transfer-progress clean verify "-DargLine=-Dnet.bytebuddy.experimental=true"`: **BUILD SUCCESS** (339 tests run, 0 failures, 0 errors, 4 skipped Docker/PostgreSQL local).
-- Vướng mắc hoặc phần còn thiếu:
-  - `FE-04` và phần quay clip dự phòng của `FE-05` đang chờ TV1 (Sơn) và TV2 (Huy) bật môi trường Render thử kèm quyền IAM AWS thật cho Spring Boot.
-- Bước tiếp theo:
-  - Khi Render thử chạy thật với AWS, thực hiện `FE-04` (chụp minh chứng T01–T04), quay clip dự phòng và hoàn tất `FE-05`.
+- Phụ trách: TV4 (Hương). Ngày cập nhật: 19/12/2026. Trạng thái: **Chờ kiểm tra / IN REVIEW**; nội dung đã hoàn thiện, tài liệu gốc đã merge tại `4eb7d77`, bản cập nhật này chờ review/merge.
+- Theo quyết định Huy ngày 19/12/2026: **bỏ đầu việc quay clip**. Đồng bộ kế hoạch Word v1.4, checklist, bảng tiến độ và tài liệu bàn giao.
+- Kịch bản vẫn 6 phút, đúng vai Sơn/Huy/Minh/Hương, đủ ảnh hợp lệ, sự kiện lặp, lỗi thực thi và chạy lại; chuẩn bị trước SQS sau retry. Bộ dự phòng dùng ảnh chụp/log/JSON đã che, không cần video.
+- [Tài liệu bàn giao](../../docs/frontend/aws-image-demo-and-handoff.md), [đối soát](fe04-fe06-acceptance-2026-12-19.md). Word giữ nguyên cấu trúc và định dạng; chưa render vì thiếu phụ thuộc công cụ.
 
-- Đối soát: FE-05 đã merge vào main tại `4eb7d77`; còn đồng bộ demo v1.4, nghiệm thu FE-04 và video dự phòng. [Biên bản](../progress-review-2026-12-18.md).
+## FE-06: Giao diện lỗi và kết quả sau chạy lại dev
+
+- Phụ trách: TV4 (Hương). Ngày cập nhật: 19/12/2026. Trạng thái: **Chờ kiểm tra / IN REVIEW**; nghiệm thu dev đạt, branch `task/fe-06-recovery-ui` còn chờ review/merge.
+- Sửa thông báo lỗi thực thi để hướng dẫn Kiểm tra lại sau phục hồi; không bắt upload mới. Xóa Blob preview cũ khi cùng job chuyển lại PENDING/PROCESSING/FAILED.
+- Test theo mock contract BE-06 xác nhận chuyển FAILED → PENDING → PROCESSING → READY cùng job, không tự upload/Apply; thu hồi preview cũ. Toàn bộ frontend 96/96 đạt. Maven clean verify đạt: 342 test, 0 failure/error, 4 bỏ qua vì thiếu Docker; Java 26 cục bộ dùng cờ tương thích Byte Buddy, không đổi CI Java 21.
+- Browser thật với backend và AWS thật xác nhận lỗi ảnh, lỗi thực thi vào SQS sau retry, recovery có điều kiện bằng IMG-06, cùng jobId về READY sau Kiểm tra lại; xóa lỗi cũ, preview mới, chỉ đổi ảnh sau Apply, Apply lặp giữ version.
+- Đã kiểm tra Guest/CUSTOMER với context riêng, dọn tài nguyên AWS dev tạm và giữ nguyên processor/queue hiện có. Không thêm frontend recovery endpoint.
+- [Biên bản và bước thủ công](fe04-fe06-acceptance-2026-12-19.md), [minh chứng JSON](fe04-fe06-acceptance-2026-12-19.json).
 
 ## FE-03: Hiển thị thumbnail và ảnh chi tiết có watermark trên storefront
 
-- Trạng thái: `IN REVIEW` (đã triển khai đầy đủ hiển thị `awsPrimaryImage` theo BE-04 và kiểm thử cục bộ; đã merge PR #18, còn kiểm chứng trình duyệt với ảnh AWS thật ở `FE-04`).
+- Trạng thái hiện tại: **DONE / Hoàn thành**, đối soát 19/12/2026. PR #18 đã merge tại `f63c8e9`; FE-04/06 đã kiểm chứng catalog thumbnail/detail trên dev AWS thật và đọc ảnh AWS/Cloudinary thực tế trên Render. [Minh chứng](fe04-fe06-acceptance-2026-12-19.json). Các mốc dưới đây là lịch sử trước nghiệm thu bổ sung.
 - Branch: `feat/fe-03-aws-storefront-images` (kế thừa `feat/fe-02-aws-image-live`).
 - Phụ trách theo kế hoạch AWS: TV4 (Hương).
 - Ngày cập nhật: 2026-12-18.
@@ -45,7 +40,7 @@
   - `node --check` trên `main.js`, `autocomplete.js`, `views.js`: `PASS`.
   - `node --test tests/frontend/*.test.mjs`: **94/94 PASS** (gồm 5 test mới trong `tests/frontend/aws-storefront-images.test.mjs` cho thẻ sản phẩm, trang chi tiết, Quick View, autocomplete, wishlist và fallback Cloudinary).
 - Vướng mắc hoặc phần còn thiếu:
-  - Cần kiểm chứng trực quan cùng ảnh AWS thật trên Render tại `FE-04`.
+  - Đã bổ sung minh chứng FE-04/06 ngày 19/12; xem trạng thái hiện tại đầu mục.
 - Bước tiếp theo:
   - Chuẩn bị bộ tài liệu điều phối demo & bàn giao (`FE-05`), sau đó chạy kiểm thử trình duyệt (`FE-04`) khi Render bật cấu hình AWS thật.
 
@@ -55,7 +50,7 @@
 
 ## FE-02: Nối upload, xem trước và Áp dụng ảnh với API thật
 
-- Trạng thái: `IN REVIEW` (đã hoàn thiện kết nối live API `BE-02`–`BE-04` và kiểm thử cục bộ; chờ môi trường Render bật cấu hình AWS thật để nghiệm thu toàn luồng).
+- Trạng thái hiện tại: **Chờ kiểm tra / IN REVIEW** cho luồng admin Render trên bản deploy cuối. Mã đã merge tại `a33b0c5`; form upload, preview và Apply đã đạt trên dev H2 + AWS thật trong FE-04/06. Huy xác nhận Render đã cấu hình và upload hoạt động; không còn chờ cấp môi trường. [Minh chứng](fe04-fe06-acceptance-2026-12-19.json), [bàn giao cuối](../release-handoff-2026-12-19.md). Các mốc bên dưới giữ lại lịch sử.
 - Branch: `feat/fe-02-aws-image-live` (kế thừa `codex/be-04-aws-apply` và `feat/fe-01-aws-image-ui`).
 - Phụ trách theo kế hoạch AWS: TV4 (Hương).
 - Ngày cập nhật: 2026-12-18.
@@ -72,7 +67,7 @@
   - `node --check src/main/resources/static/js/domain/aws-image-jobs.js`: `PASS`.
   - `node --test tests/frontend/aws-image-jobs.test.mjs`: **11/11 PASS** (gồm 2 ca live mới cho toàn luồng BE-02–04, refresh JWT 401, retry khi mất phản hồi mạng và kiểm tra preview sản phẩm `INACTIVE`).
 - Vướng mắc hoặc phần còn thiếu:
-  - Chờ cấu hình biến môi trường AWS và quyền IAM của Spring Boot trên Render thử để nghiệm thu thực tế với S3/Lambda/DynamoDB thật.
+  - Môi trường đã được Huy xác nhận cấu hình; còn chốt luồng admin trên bản Render sau merge/deploy cuối, không dùng kết quả dev để tự đóng.
 - Bước tiếp theo:
   - Triển khai `FE-03` (hiển thị thumbnail và ảnh chi tiết có watermark trên storefront) và kiểm thử trình duyệt ở `FE-04`.
 

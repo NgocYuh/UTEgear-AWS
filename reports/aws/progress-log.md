@@ -1,5 +1,12 @@
 # Nhật ký AWS
 
+## AWS-01 — Đối soát bàn giao môi trường
+
+- Huy (TV2), cập nhật 19/12/2026. **Chờ kiểm tra**. Hạ tầng, policy Lambda và role local giới hạn quyền đã có bằng chứng; người dùng xác nhận đã cấu hình credential và upload trên Render hoạt động. FE-04/06 đọc hai ảnh AWS từ Render được 200.
+- Chưa có bản đối chiếu danh tính/policy đang dùng trên Render với policy ứng dụng giới hạn quyền; không ghi còn thiếu credential như đầu ngày và cũng không tự kết luận quyền đã tối thiểu chỉ từ HTTP 200. Còn chốt revision môi trường demo sau PR/deploy cuối.
+- [Bàn giao](../../aws01-kiem-tra/springboot-render-handoff.md), [đối soát cuối](../release-handoff-2026-12-19.md). Lượt này chỉ đồng bộ tài liệu, không gọi AWS hoặc chạy test.
+
+
 ## AWS-06 — SQS On-failure destination
 
 - Phụ trách: Huy (TV2). Ngày: 19/12/2026. Trạng thái: **Hoàn thành**.
@@ -14,5 +21,5 @@
 - Đối chiếu IMG-06 đã merge PR #22 trên main `5ed739c`; 22/22 test ảnh đạt. Môi trường dev tách biệt được người dùng phê duyệt: hai bucket private, bảng DynamoDB, Lambda và role giới hạn tài nguyên test.
 - Đã mô phỏng timeout runtime sau claim PROCESSING, nhận invocation record SQS RetriesExhausted sau hai lượt gọi. Đợi hết cửa sổ retry/age dev, sửa nguyên nhân, trích requestPayload và dùng recover_job của Minh để mở lại có điều kiện cùng jobId.
 - Kết quả READY, attemptId mới, recoveryCount=1, không còn error, đúng hai JPEG. Đối chiếu kích thước/watermark với ảnh tham chiếu; phát lại READY giữ nguyên item/hai output, recovery READY bị từ chối.
-- Đã lưu bằng chứng và dọn tài nguyên test tạm, giữ queue/destination processor. Không sửa processor website hoặc Supabase; không nâng Free Plan. BE-06/FE-06 còn riêng.
+- Đã lưu bằng chứng và dọn tài nguyên test tạm, giữ queue/destination processor. Không sửa processor website hoặc Supabase; không nâng Free Plan. BE-06 đã merge PR #24; FE-06 đã nghiệm thu dev thật và còn chờ merge nhánh frontend. Phiên bản Lambda demo cuối chưa được xác nhận trong lượt đồng bộ này.
 - [Biên bản và quy trình](../../aws06-07/nghiem-thu-aws07.md), [minh chứng đã che định danh](../../aws06-07/ket-qua-aws07.json).

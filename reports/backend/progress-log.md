@@ -1583,6 +1583,9 @@ Cập nhật cùng một mục khi task đổi trạng thái. Task `BLOCKED` ph�
 
 ## BE-02: Tạo tác vụ và upload ảnh lên S3
 
+- **Đối soát hiện tại 19/12/2026: Chờ kiểm tra / IN REVIEW cho nghiệm thu Render cuối.** Mã đã merge; luồng dev H2 + backend/AWS thật và bộ kiểm tra trước đó đã đạt. Không còn ghi chờ nhóm cấp môi trường khi Huy đã xác nhận cấu hình/upload Render hoạt động. Render chỉ được kiểm tra đọc ảnh ở lượt FE-04/06; chưa ghi nhận mutation admin trên bản deploy sau merge cuối. [Minh chứng dev](../frontend/fe04-fe06-acceptance-2026-12-19.json), [bàn giao cuối](../release-handoff-2026-12-19.md). Các mốc bên dưới giữ lại lịch sử trước đối soát.
+
+
 - Trạng thái: `IN REVIEW` — đã triển khai và kiểm thử local trên nhánh `codex/be-02-aws-image-upload`. Chờ review và nghiệm thu Render.
 - Phụ trách theo kế hoạch AWS: TV1 (Sơn).
 - Ngày cập nhật: 2026-12-10.
@@ -1599,6 +1602,9 @@ Cập nhật cùng một mục khi task đổi trạng thái. Task `BLOCKED` ph�
 
 ## BE-03: Trạng thái và ảnh xem trước
 
+- **Đối soát hiện tại 19/12/2026: Chờ kiểm tra / IN REVIEW cho nghiệm thu Render cuối.** Mã đã merge; luồng dev H2 + backend/AWS thật và bộ kiểm tra trước đó đã đạt. Không còn ghi chờ nhóm cấp môi trường khi Huy đã xác nhận cấu hình/upload Render hoạt động. Render chỉ được kiểm tra đọc ảnh ở lượt FE-04/06; chưa ghi nhận mutation admin trên bản deploy sau merge cuối. [Minh chứng dev](../frontend/fe04-fe06-acceptance-2026-12-19.json), [bàn giao cuối](../release-handoff-2026-12-19.md). Các mốc bên dưới giữ lại lịch sử trước đối soát.
+
+
 - 16/12/2026 · `IN REVIEW` · TV1 (Sơn) · `codex/be-03-aws-image-status`. Kế thừa BE-02.
 - GET trạng thái đọc nhất quán DynamoDB và đọc phiên bản ảnh hiện tại từ PostgreSQL. Migration V7 tạo bảng tham chiếu dùng chung với BE-04. Chỉ GET trạng thái xử lý PROCESSING quá 5 phút, cập nhật theo trạng thái và mốc bắt đầu, đọc lại khi có tranh chấp. Preview chỉ phục vụ hai JPEG thuộc job READY, yêu cầu ADMIN.
 - Khi bật tính năng, bổ sung `UTEGEAR_AWS_IMAGE_OUTPUT_BUCKET` khác bucket input và cấp quyền đọc hai file `jobs/*/thumbnail.jpg`, `jobs/*/detail.jpg` cho Spring Boot. Chờ kiểm tra trên Render thử với quyền AWS thật.
@@ -1608,6 +1614,9 @@ Cập nhật cùng một mục khi task đổi trạng thái. Task `BLOCKED` ph�
 
 ## BE-04: Áp dụng ảnh sản phẩm
 
+- **Đối soát hiện tại 19/12/2026: Chờ kiểm tra / IN REVIEW cho nghiệm thu Render cuối.** Mã đã merge; luồng dev H2 + backend/AWS thật và bộ kiểm tra trước đó đã đạt. Không còn ghi chờ nhóm cấp môi trường khi Huy đã xác nhận cấu hình/upload Render hoạt động. Render chỉ được kiểm tra đọc ảnh ở lượt FE-04/06; chưa ghi nhận mutation admin trên bản deploy sau merge cuối. [Minh chứng dev](../frontend/fe04-fe06-acceptance-2026-12-19.json), [bàn giao cuối](../release-handoff-2026-12-19.md). Các mốc bên dưới giữ lại lịch sử trước đối soát.
+
+
 - 16/12/2026 · `IN REVIEW` · TV1 (Sơn) · `codex/be-04-aws-apply`. Kế thừa BE-03.
 - Kiểm tra đủ hai JPEG trước khi đổi ảnh. Khóa dòng sản phẩm khi ghi, kiểm tra ACTIVE và phiên bản, giữ nguyên mốc áp dụng khi retry cùng job. Public GET chỉ đọc ảnh hiện hành của sản phẩm ACTIVE. DTO danh mục và admin bổ sung `awsPrimaryImage`, giữ ảnh Cloudinary, truy vấn theo lô cho danh sách.
 - Test DTO, service danh mục và upload đã đạt 36/36. Đối chiếu migration V7, xung đột đồng thời, API admin/public và hồi quy tại BE-05. Chờ kiểm tra tích hợp Render trước khi nghiệm thu.
@@ -1615,6 +1624,9 @@ Cập nhật cùng một mục khi task đổi trạng thái. Task `BLOCKED` ph�
 - Đối soát 18/12/2026: Đã merge PR #11/#16, test áp dụng/phiên bản/public local đạt. Giữ Chờ kiểm tra: chưa nghiệm thu áp dụng, thay ảnh và quyền public trên Render. [Biên bản kiểm tra](../progress-review-2026-12-18.md). Giữ IN REVIEW đến khi đạt nghiệm thu môi trường thử.
 
 ## BE-05: Kiểm thử tích hợp và hồi quy
+
+- **Đối soát hiện tại 19/12/2026: Chờ kiểm tra / IN REVIEW cho nghiệm thu Render cuối.** Mã đã merge; luồng dev H2 + backend/AWS thật và bộ kiểm tra trước đó đã đạt. Không còn ghi chờ nhóm cấp môi trường khi Huy đã xác nhận cấu hình/upload Render hoạt động. Render chỉ được kiểm tra đọc ảnh ở lượt FE-04/06; chưa ghi nhận mutation admin trên bản deploy sau merge cuối. [Minh chứng dev](../frontend/fe04-fe06-acceptance-2026-12-19.json), [bàn giao cuối](../release-handoff-2026-12-19.md). Các mốc bên dưới giữ lại lịch sử trước đối soát.
+
 
 - 16/12/2026 · `IN REVIEW` · TV1 (Sơn) · `codex/be-05-aws-integration`, kế thừa BE-02 `758ef58`, BE-03 `66ef2fc` và BE-04 `3025445`. Các PR nối tiếp nhau, chờ review và nghiệm thu.
 - `mvnw.cmd -B clean verify` với JDK 21 thành công. Maven ghi nhận 339 test, 335 đạt, 0 lỗi, 4 bỏ qua do thiếu Docker. Trong đó cả 27 test AWS backend đạt. Chạy riêng 13 test Python trong `img01` đều đạt.
@@ -1640,9 +1652,9 @@ Cập nhật cùng một mục khi task đổi trạng thái. Task `BLOCKED` ph�
 
 ### BE-06 — Trạng thái ảnh sau phục hồi
 
-- 19/12/2026 · `IN PROGRESS` · `codex/be-06-aws-recovery`. Đối soát IMG-06 qua [PR #22](https://github.com/NgocYuh/UTEgear-AWS/pull/22).
+- 19/12/2026 · **DONE / Hoàn thành** · TV1 (Sơn). Đã merge [PR #24](https://github.com/NgocYuh/UTEgear-AWS/pull/24) tại `1dc475b`, mã triển khai `cd8c255`. IMG-06 đã merge PR #22. [Nghiệm thu dev cùng FE-06](../frontend/fe04-fe06-acceptance-2026-12-19.json): backend/AWS thật, cùng job FAILED → PENDING → READY, lỗi cũ được xóa, preview/Apply và quyền đúng. Không chạy lại test trong lượt đồng bộ nhật ký này.
 - BE-03/05 đã giới hạn GET cho ADMIN, trả 401/403, kiểm tra productId, chỉ trả lỗi khi FAILED và chỉ công bố output khi READY. Giữ nguyên API, không thêm endpoint chạy lại.
 - BE-06 bổ sung điều kiện DynamoDB so khớp attemptId khi timeout. Job cũ chỉ được cập nhật nếu vẫn thiếu attemptId. Khi điều kiện thất bại, đọc nhất quán lại job.
-- Kiểm tra local 19/12/2026 đạt, chờ review. JDK 24, `mvnw.cmd -B clean verify` với Surefire argLine nạp sẵn byte-buddy-agent 1.14.19 và `-Dnet.bytebuddy.experimental=true` do sandbox chặn attach. BUILD SUCCESS, 338/342 đạt gồm 30 test ảnh AWS, 4 ca PostgresqlMigrationRepositoryTest bỏ qua do Docker không khả dụng. Không thay cấu hình Maven chung.
-- AWS SDK dùng mock. Chưa nghiệm thu Render cho BE-02–05 hoặc T06–T07 trên AWS dev cùng AWS-06/07. Chưa mở PR.
+- Minh chứng kiểm tra local trước PR, ngày 19/12/2026: JDK 24, `mvnw.cmd -B clean verify` với Surefire argLine nạp sẵn byte-buddy-agent 1.14.19 và `-Dnet.bytebuddy.experimental=true` do sandbox chặn attach. BUILD SUCCESS, 338/342 đạt gồm 30 test ảnh AWS, 4 ca PostgresqlMigrationRepositoryTest bỏ qua do Docker không khả dụng. Không thay cấu hình Maven chung.
+- Bộ kiểm tra trước PR dùng AWS SDK mock; sau đó đã có minh chứng dev AWS thật từ AWS-07/FE-06. Nghiệm thu admin trên Render của BE-02–05 vẫn tách riêng; không dùng kết quả dev để tự đóng phần đó.
 - [Hợp đồng](../../docs/api/aws-image-jobs-contract.md) và [JSON mô phỏng GET trước và sau phục hồi](../../docs/api/mock/aws-image-recovery.json). AwsImageReadStoreTest kiểm tra hai lượt cùng thời điểm bắt đầu. AwsImageFlowTest kiểm tra cùng jobId, preview, Apply và lỗi cũ qua các trạng thái.

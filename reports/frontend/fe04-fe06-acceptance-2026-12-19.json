@@ -1,0 +1,239 @@
+{
+  "date": "2026-12-19",
+  "tasks": [
+    "FE-04",
+    "FE-05",
+    "FE-06"
+  ],
+  "owner": "TV4 (Hương)",
+  "sourceMain": "1dc475b",
+  "result": "PASS",
+  "frontendTests": {
+    "passed": 96,
+    "failed": 0
+  },
+  "browser": {
+    "status": "PASS",
+    "checks": [
+      {
+        "name": "H2 disposable product marker",
+        "status": "PASS"
+      },
+      {
+        "name": "Production frontend uses live API transport",
+        "status": "PASS"
+      },
+      {
+        "name": "Product initially uses legacy image fallback",
+        "status": "PASS"
+      },
+      {
+        "name": "Oversized and unsupported input blocked before HTTP upload",
+        "status": "PASS"
+      },
+      {
+        "name": "Real S3/Lambda READY previews render in browser",
+        "status": "PASS"
+      },
+      {
+        "name": "Apply persists to disposable H2 and public API",
+        "status": "PASS"
+      },
+      {
+        "name": "Storefront displays the real detail image",
+        "status": "PASS"
+      },
+      {
+        "name": "Catalog uses AWS thumbnail route",
+        "status": "PASS"
+      },
+      {
+        "name": "Legacy product keeps its fallback image",
+        "status": "PASS"
+      },
+      {
+        "name": "Corrupt image shows FAILED reason and hides Apply/preview",
+        "status": "PASS"
+      },
+      {
+        "name": "Corrupt upload preserves previously applied image",
+        "status": "PASS"
+      },
+      {
+        "name": "Unapplied job image remains private",
+        "status": "PASS"
+      },
+      {
+        "name": "Guest cannot read admin job status",
+        "status": "PASS"
+      },
+      {
+        "name": "Execution failure offers recheck after operator recovery",
+        "status": "PASS"
+      },
+      {
+        "name": "Reopened PENDING clears old error and keeps Apply/preview hidden",
+        "status": "PASS"
+      },
+      {
+        "name": "Manual Recheck displays READY previews for the same recovered job",
+        "status": "PASS"
+      },
+      {
+        "name": "Recovery recheck never creates a new upload",
+        "status": "PASS"
+      },
+      {
+        "name": "Recovered result does not apply itself",
+        "status": "PASS"
+      },
+      {
+        "name": "Repeated Apply preserves image version",
+        "status": "PASS"
+      },
+      {
+        "name": "Recovered image applies through the real backend",
+        "status": "PASS"
+      },
+      {
+        "name": "Admin recovery panel fits 1440px",
+        "status": "PASS"
+      },
+      {
+        "name": "Admin recovery panel fits 768px",
+        "status": "PASS"
+      },
+      {
+        "name": "Admin recovery panel fits 390px",
+        "status": "PASS"
+      },
+      {
+        "name": "Guest cannot open the admin panel",
+        "status": "PASS"
+      },
+      {
+        "name": "Logout clears recovered job and previews",
+        "status": "PASS"
+      },
+      {
+        "name": "No uncaught browser exceptions",
+        "status": "PASS"
+      }
+    ],
+    "environment": "Local actual Spring Boot/BE-06 + disposable H2 + real S3/Lambda/DynamoDB/SQS",
+    "apiInterception": false,
+    "productionDataChanged": false
+  },
+  "customer": {
+    "checks": [
+      {
+        "name": "Customer receives 403 for admin job status and keeps session",
+        "status": "PASS"
+      }
+    ]
+  },
+  "renderReadOnly": {
+    "status": "PASS",
+    "checks": [
+      {
+        "name": "Render public product API 200",
+        "status": "PASS"
+      },
+      {
+        "name": "Applied AWS image reference exists on Render",
+        "status": "PASS"
+      },
+      {
+        "name": "Render AWS thumbnail returns an image",
+        "status": "PASS"
+      },
+      {
+        "name": "Render AWS detail returns an image",
+        "status": "PASS"
+      },
+      {
+        "name": "Render detail renders AWS image in browser",
+        "status": "PASS"
+      },
+      {
+        "name": "Render legacy Cloudinary image still renders",
+        "status": "PASS"
+      },
+      {
+        "name": "No browser exceptions during Render smoke",
+        "status": "PASS"
+      }
+    ],
+    "readOnly": true,
+    "adminMutationTested": false
+  },
+  "cloudRecovery": {
+    "condition": "RetriesExhausted",
+    "invokeCount": 2,
+    "runtimeFailure": "PROCESSING_FAILED",
+    "sameJobId": true,
+    "status": "READY",
+    "newAttempt": true,
+    "outputs": {
+      "detail.jpg": {
+        "bytes": 9872,
+        "sha256": "ff0511a61684b591619c81400e0df49ef783649513d2a0aceb3ce0f7bedabddd",
+        "width": 640,
+        "height": 360,
+        "referencePixelMAE": 0.0,
+        "jpeg": true
+      },
+      "thumbnail.jpg": {
+        "bytes": 2857,
+        "sha256": "0ee4ede03134dbc810760f6449cd3d66b745d02b37ffa90756b34cf1d6a9668c",
+        "width": 320,
+        "height": 180,
+        "referencePixelMAE": 0.0,
+        "jpeg": true
+      }
+    }
+  },
+  "FE05": {
+    "videoRequired": false,
+    "demoMinutes": 6,
+    "planUpdated": true,
+    "wordValidation": "3 scoped text replacements; other DOCX parts unchanged; visual render unavailable"
+  },
+  "cleanup": {
+    "removed": [
+      "matching SQS test message",
+      "matching SQS test message",
+      "matching SQS test message",
+      "dev Lambda",
+      "dev bucket input",
+      "dev bucket output",
+      "dev DynamoDB table",
+      "dev log group",
+      "dev IAM role and inline policy"
+    ],
+    "sharedProcessorChanged": false,
+    "sharedQueueRetained": true,
+    "verification": {
+      "function": "absent",
+      "role": "absent",
+      "table": "absent",
+      "inputBucket": "absent",
+      "outputBucket": "absent",
+      "logGroup": "absent",
+      "existingProcessorConfig": "unchanged: retry 2, max age 3600, same queue"
+    }
+  },
+  "limitations": [
+    "Render admin upload/apply not mutated; end-to-end mutation tests used disposable H2 and real isolated AWS.",
+    "No external Cloudinary asset write/delete tested.",
+    "Word structure checked; render unavailable because packaged dependencies are missing."
+  ],
+  "backendBuild": {
+    "result": "BUILD SUCCESS",
+    "testsRun": 342,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 4,
+    "runtime": "Local Java 26 with Byte Buddy compatibility flag; CI remains Java 21"
+  }
+}

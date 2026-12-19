@@ -1,8 +1,8 @@
 # FE-04 & FE-05 — Điều phối demo, kiểm thử trình duyệt và bàn giao giao diện AWS
 
-Phụ trách: **TV4 (Huỳnh Hương)** · Kế hoạch v1.3 · Cập nhật: **18/12/2026**.
+Phụ trách: **TV4 (Huỳnh Hương)** · Kế hoạch v1.4 · Cập nhật: **19/12/2026**.
 
-> **Phạm vi hiện tại:** Tài liệu này hoàn thiện trước phần kịch bản điều phối demo, checklist trình duyệt, bảng đối chiếu file/hàm, hướng dẫn vấn đáp và biểu mẫu nghiệm thu `FE-04`. Ảnh chụp minh chứng thực tế trên Render + AWS và video dự phòng sẽ được điền sau khi backend trên Render bật cấu hình AWS thật (`UTEGEAR_AWS_IMAGE_UPLOAD_ENABLED=true`).
+> **Phạm vi hiện tại:** FE-05 bàn giao checklist, file/hàm, kịch bản 6 phút và tài liệu vấn đáp theo v1.4. Theo quyết định của Huy ngày 19/12/2026, không yêu cầu quay clip. Dự phòng bằng ảnh chụp, log và JSON đã che thông tin nhạy cảm. Kết quả nghiệm thu frontend được ghi riêng trong biên bản FE-04/06; không coi việc có tài liệu là bằng chứng toàn luồng đã chạy.
 
 ---
 
@@ -29,12 +29,13 @@ Phụ trách: **TV4 (Huỳnh Hương)** · Kế hoạch v1.3 · Cập nhật: **
    - [ ] Mở sẵn một cửa sổ Ẩn danh (Guest/Customer) để kiểm chứng nhanh quyền truy cập (T04) nếu giảng viên hỏi.
 2. **Tệp ảnh chuẩn bị trong một thư mục riêng trên máy demo:**
    - [ ] 1 ảnh sản phẩm hợp lệ JPEG hoặc PNG (> 1.200 px, dung lượng 500 KB – 2 MB) để thấy rõ tỉ lệ giảm dung lượng của thumbnail và watermark trên ảnh chi tiết.
-   - [ ] 1 ảnh hỏng (`img01/samples/broken.jpg`) hoặc tệp vượt quá 4 MiB để chứng minh ca lỗi không làm mất ảnh đang hiển thị.
+   - [ ] 1 ảnh hỏng (`img01/samples/broken.jpg`) và tệp vượt quá 4 MiB để kiểm tra lỗi không làm mất ảnh đang hiển thị.
+   - [ ] Chuẩn bị trước một job dev lỗi thực thi cùng bản ghi SQS sau retry; giữ nguyên tab admin đang theo dõi job. Không chờ toàn bộ chu kỳ retry trong 6 phút demo.
 3. **DevTools sẵn sàng:**
    - [ ] Bật DevTools → tab **Network** → chọn bộ lọc **Img** và bật **Disable cache** ở Tab 2 & Tab 3 để giảng viên thấy ngay kích thước tải về (KB) giữa `/thumbnail` và `/detail`.
    - [ ] Che/đóng các tab chứa token hoặc thông tin nhạy cảm trước khi chia sẻ màn hình.
 4. **Phương án dự phòng:**
-   - [ ] Lưu sẵn clip video dự phòng cục bộ trên máy (MP4, 60–90 giây) quay đủ luồng Upload → READY → Preview → Áp dụng → Storefront + DevTools Network.
+   - [ ] Mở sẵn ảnh chụp và JSON/log đã che định danh của ca hợp lệ, sự kiện lặp và lỗi thực thi/phục hồi. Không cần quay hoặc bàn giao clip.
 
 ---
 
@@ -43,25 +44,26 @@ Phụ trách: **TV4 (Huỳnh Hương)** · Kế hoạch v1.3 · Cập nhật: **
 | Mốc thời gian | Người dẫn | Thao tác trực tiếp & tín hiệu chuyển người |
 |---|---|---|
 | **0:00 – 0:50** | **TV1 (Sơn)** | Trình bày bài toán (trước đây danh sách tải chung file 1.200 px), sơ đồ kiến trúc Render ↔ AWS, mở màn hình `/admin/products#product-media` và tải ảnh gốc hợp lệ lên để nhận `jobId` (HTTP 202). **Chuyển TV2:** đọc/copy `jobId` gửi sang khung chat hoặc hiển thị rõ trên màn hình. |
-| **0:50 – 2:10** | **TV2 (Huy)** | Chia sẻ AWS Console (`ap-southeast-2`): chỉ bucket S3 input riêng tư (Block Public Access + Event Notification `jobs/` + `/original`), IAM role tối thiểu của Lambda, và tra **CloudWatch Logs** theo đúng `jobId` vừa tạo. **Chuyển TV3:** xác nhận Lambda đã xử lý xong `jobId`. |
-| **2:10 – 3:30** | **TV3 (Minh)** | Mở **S3 output** chỉ 2 file `thumbnail.jpg` & `detail.jpg`, mở **DynamoDB** chỉ trạng thái `READY` kèm metadata kích thước/dung lượng, và trình bày nhanh 1 ca lỗi (`FAILED/INVALID_IMAGE`) hoặc sự kiện lặp. **Chuyển TV4:** “Ảnh đã `READY`, mời Hương áp dụng và kiểm tra ngoài cửa hàng.” |
-| **3:30 – 5:00** | **TV4 (Hương)** | 1. Quay lại Tab 1 Admin: chỉ trạng thái `READY`, 2 ảnh preview (thumbnail không watermark, detail có logo UTEGear) và phiên bản ảnh.<br>2. Bấm **Áp dụng ảnh** → xác nhận phiên bản tăng (`v1`) và thông báo thành công.<br>3. Chuyển Tab 2 (`/products`, F5): chỉ thẻ sản phẩm hiển thị ảnh mới và mở DevTools Network chỉ request `.../thumbnail` (dung lượng nhỏ).<br>4. Bấm vào sản phẩm sang Tab 3 (`/products/{id}`): chỉ ảnh chính có watermark UTEGear, bấm ô ảnh nhỏ đầu tiên xác nhận ảnh chính giữ bản detail có watermark, so sánh dung lượng `.../thumbnail` và `.../detail` trong Network.<br>5. Chỉ nhanh 1 sản phẩm khác vẫn hiển thị ảnh Cloudinary bình thường (hồi quy). |
+| **0:50 – 2:10** | **TV2 (Huy)** | Chia sẻ AWS Console (`ap-southeast-2`): chỉ bucket S3 input riêng tư (Block Public Access + Event Notification `jobs/` + `/original`), IAM role tối thiểu của Lambda, và tra **CloudWatch Logs** theo đúng `jobId` vừa tạo. Chỉ thêm bản ghi SQS của job dev lỗi thực thi đã chuẩn bị trước và trường `requestPayload` dùng cho chạy lại. **Chuyển TV3:** xác nhận job hợp lệ đã READY, chuyển sang hai ca nâng cao. |
+| **2:10 – 3:30** | **TV3 (Minh)** | Mở **S3 output** chỉ hai file và DynamoDB READY của ca hợp lệ. Phát lại sự kiện READY: vẫn READY và đúng hai key (T05). Với job dev lỗi thực thi đã có SQS, Huy/Minh xác nhận lượt cũ đã dừng, khắc phục nguyên nhân, phục hồi có điều kiện và phát lại `requestPayload` cùng jobId theo AWS-07. **Chuyển TV4:** kiểm tra lại kết quả của cả job hợp lệ và job phục hồi. |
+| **3:30 – 5:00** | **TV4 (Hương)** | 1. Quay lại Tab 1 Admin: chỉ trạng thái `READY`, 2 ảnh preview (thumbnail không watermark, detail có logo UTEGear) và phiên bản ảnh.<br>2. Bấm **Áp dụng ảnh** → xác nhận phiên bản tăng (`v1`) và thông báo thành công.<br>3. Chuyển Tab 2 (`/products`, F5): chỉ thẻ sản phẩm hiển thị ảnh mới và mở DevTools Network chỉ request `.../thumbnail` (dung lượng nhỏ).<br>4. Bấm vào sản phẩm sang Tab 3 (`/products/{id}`): chỉ ảnh chính có watermark UTEGear, bấm ô ảnh nhỏ đầu tiên xác nhận ảnh chính giữ bản detail có watermark, so sánh dung lượng `.../thumbnail` và `.../detail` trong Network.<br>5. Chuyển tab job dev phục hồi: bấm **Kiểm tra lại**, chỉ cùng jobId về READY, lỗi cũ được xóa và preview hiện lại; không tự upload hoặc tự Apply.<br>6. Chỉ nhanh một sản phẩm vẫn hiển thị ảnh Cloudinary/legacy bình thường (hồi quy). |
 | **5:00 – 6:00** | **Cả nhóm** | TV4/TV1 tổng kết số liệu đo dung lượng (từ `IMG-04`), nêu hạn chế & hướng nâng cao, sẵn sàng nhận câu hỏi vấn đáp. |
 
 ---
 
 ## 4. Biểu mẫu thu thập minh chứng kiểm thử trình duyệt (`FE-04` — T01 đến T04)
 
-Điền và đính kèm ảnh chụp (đã che JWT/Authorization header) ngay sau khi Render bật AWS thật:
+Điền theo môi trường đã thực sự kiểm thử và đính kèm ảnh chụp đã che JWT/Authorization. Không ghi kết quả dev H2 thành kết quả Render. Các ca nâng cao dẫn FE-06 và AWS-07:
 
 | Ca kiểm thử | Thao tác trên trình duyệt | Kết quả mong đợi | Trạng thái | Minh chứng |
 |---|---|---|---|---|
-| **T01 – Ảnh hợp lệ** | Upload JPEG/PNG hợp lệ tại `/admin/products#product-media` | HTTP 202 → polling 2s → `READY` → hiện 2 ảnh preview (thumbnail ≤ 320 px, detail ≤ 1.200 px có watermark). | Chờ Render AWS thật | *(điền link ảnh / `jobId` đã che)* |
-| **T02 – Ảnh hỏng & quá giới hạn** | 1) Chọn tệp > 4 MiB hoặc WebP/GIF.<br>2) Upload `broken.jpg`. | 1) Client chặn ngay không gửi POST.<br>2) Server/Lambda trả `FAILED/INVALID_IMAGE`, nút Áp dụng ẩn, **ảnh đang hiển thị ngoài cửa hàng giữ nguyên**. | Chờ Render AWS thật | *(điền link ảnh)* |
-| **T03 – Áp dụng & hồi quy Cloudinary** | Bấm *Áp dụng ảnh* → mở `/products` & `/products/{id}` → mở sản phẩm cũ & thử form Cloudinary | Danh sách tải `/thumbnail`, trang chi tiết tải `/detail` có watermark; sản phẩm cũ vẫn tải ảnh Cloudinary; form upload Cloudinary cũ hoạt động bình thường. | Chờ Render AWS thật | *(điền link ảnh DevTools Network)* |
-| **T04 – Quyền truy cập** | Dùng trình duyệt ẩn danh (Guest/Customer) gọi thử `/api/admin/...` và mở URL `/api/products/{id}/aws-images/{jobChuaApDung}/detail` | API admin trả `401/403`; ảnh chưa áp dụng trả `404`. | Chờ Render AWS thật | *(điền link ảnh)* |
+| **T01 – Ảnh hợp lệ** | Upload JPEG/PNG hợp lệ tại `/admin/products#product-media` | HTTP 202 → polling 2s → `READY` → hiện 2 ảnh preview (thumbnail ≤ 320 px, detail ≤ 1.200 px có watermark). | Đạt trên dev H2 + AWS thật; Render chỉ đọc | [Biên bản FE-04/06](../../reports/frontend/fe04-fe06-acceptance-2026-12-19.md) |
+| **T02 – Ảnh hỏng & quá giới hạn** | 1) Chọn tệp > 4 MiB hoặc WebP/GIF.<br>2) Upload `broken.jpg`. | 1) Client chặn ngay không gửi POST.<br>2) Server/Lambda trả `FAILED/INVALID_IMAGE`, nút Áp dụng ẩn, **ảnh đang hiển thị ngoài cửa hàng giữ nguyên**. | Đạt trên dev H2 + AWS thật; Render chỉ đọc | [Minh chứng](../../reports/frontend/fe04-fe06-acceptance-2026-12-19.json) |
+| **T03 – Áp dụng & hồi quy Cloudinary** | Bấm *Áp dụng ảnh* → mở `/products` & `/products/{id}` → mở sản phẩm cũ & thử form Cloudinary | Danh sách tải `/thumbnail`, trang chi tiết tải `/detail` có watermark; sản phẩm cũ vẫn tải ảnh Cloudinary; form upload Cloudinary cũ hoạt động bình thường. | Đạt trên dev H2 + AWS thật; Render chỉ đọc | [Minh chứng](../../reports/frontend/fe04-fe06-acceptance-2026-12-19.json) |
+| **T04 – Quyền truy cập** | Dùng trình duyệt ẩn danh (Guest/Customer) gọi thử `/api/admin/...` và mở URL `/api/products/{id}/aws-images/{jobChuaApDung}/detail` | API admin trả `401/403`; ảnh chưa áp dụng trả `404`. | Đạt trên dev H2 + AWS thật; Render chỉ đọc | [Minh chứng](../../reports/frontend/fe04-fe06-acceptance-2026-12-19.json) |
 
-- **Video dự phòng (`FE-05`):** *(ghi đường dẫn lưu cục bộ hoặc link nội bộ của nhóm sau khi quay trên Render thật; không commit file video nặng vào Git)*.
+- FE-05 không có đầu việc quay clip theo yêu cầu Huy ngày 19/12/2026. Bộ dự phòng gồm ảnh chụp, JSON kết quả và log đã che thông tin nhạy cảm.
+- Ca chính của v1.4: ảnh hợp lệ; sự kiện lặp READY; lỗi thực thi và chạy lại cùng jobId. AWS-07 đã nghiệm thu trên dev; trước bảo vệ phải dựng lại bộ dev nếu tài nguyên test đã được dọn. Nếu SQS của môi trường demo chưa được nghiệm thu, trình diễn ảnh hỏng và ghi rõ SQS đang triển khai. Không rút ngắn hoặc bỏ bước chờ lượt cũ kết thúc chỉ để kịp demo.
 
 ---
 

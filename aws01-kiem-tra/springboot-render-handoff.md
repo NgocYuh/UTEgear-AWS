@@ -64,11 +64,13 @@ AWS vẫn giữ Free Plan. Nếu Console yêu cầu nâng gói cho một thao t�
 
 ## 3. Checklist triển khai và nghiệm thu
 
-Bổ sung kiểm tra HTTP ngày 19/12: service Render thử đã có, API sản phẩm hoạt động nhưng ảnh AWS trả 503. Cần đối chiếu giá trị năm biến AWS, `SPRING_PROFILES_ACTIVE=prod`, credential và commit deploy trước khi nghiệm thu. Ảnh Environment chưa hiển thị tên biến `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` hoặc `AWS_ROLE_ARN`; không mặc định các biến đó đã được cấu hình. Không yêu cầu người dùng gửi giá trị secret lên chat.
+**Đối soát cuối 19/12/2026:** Huy xác nhận đã cấu hình AWS credential và upload Render hoạt động; minh chứng FE-04/06 đọc thumbnail/detail trên Render được 200. Chưa đối chiếu danh tính/policy thực tế của Render hoặc nghiệm thu đầy đủ admin trên bản deploy cuối. Không yêu cầu gửi secret vào chat. [Bàn giao cuối](../reports/release-handoff-2026-12-19.md). Phát hiện 503 dưới đây là lịch sử đầu ngày, đã có minh chứng đọc ảnh thành công sau đó.
+
+Lịch sử kiểm tra HTTP đầu ngày 19/12: service Render thử đã có, API sản phẩm hoạt động nhưng ảnh AWS trả 503. Cần đối chiếu giá trị năm biến AWS, `SPRING_PROFILES_ACTIVE=prod`, credential và commit deploy trước khi nghiệm thu. Ảnh Environment chưa hiển thị tên biến `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` hoặc `AWS_ROLE_ARN`; không mặc định các biến đó đã được cấu hình. Không yêu cầu người dùng gửi giá trị secret lên chat.
 
 1. Kết nối Render, xác nhận workspace, gói và chọn/tạo dịch vụ thử riêng cho UTEGear-AWS. Không thay biến của website UTEGear cũ khi chưa thống nhất service.
-2. Chọn revision đã có FE-05 và fix HTTP runtime: main `896124c` đã được đối chiếu ngày 19/12; dùng Dockerfile trong repo. Không triển khai revision cũ thiếu bản fix đã phát hiện ở local.
+2. Sau khi PR nhánh `task/fe-06-recovery-ui` được merge, chọn main mới nhất có BE-06, FE-06 và bản sửa HTTP runtime; dùng Dockerfile trong repo. Không chỉ chọn lại commit cũ `896124c`.
 3. Gắn các biến và credential riêng của ứng dụng qua kênh secret. Không upload `application-local.properties` hoặc profile đăng nhập cá nhân.
 4. Deploy và đọc log khởi động/Flyway, kiểm tra quyền bằng danh tính hạn chế, xác minh transaction hai item. Lưu kết quả đã che credential.
 5. Sơn và Hương kiểm tra từ URL Render: POST 202, cùng jobId qua DynamoDB/S3/log, GET trạng thái/preview, Apply/public, retry, lỗi và 401/403. Ca local trước đó không đóng thay ca Render.
-6. Khi đủ bằng chứng mới cập nhật BE-02–05 và FE-04; FE-05 vẫn cần clip dự phòng.
+6. Giữ riêng trạng thái nghiệm thu dev và Render; BE-02–05 còn chờ chốt môi trường cuối. FE-04 đã nghiệm thu dev, FE-05 đã bỏ đầu việc quay clip theo yêu cầu Huy ngày 19/12. Không chạy lại test trong lượt đồng bộ tài liệu này.

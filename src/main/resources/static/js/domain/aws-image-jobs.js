@@ -42,9 +42,9 @@ UTEGear.AwsImageJobs = {
         UPLOAD_UNCERTAIN: 'Chưa xác nhận kết quả tải ảnh lên S3. Hệ thống đang kiểm tra trạng thái tác vụ đã đăng ký.',
         SERVICE_UNAVAILABLE: 'Chưa xác nhận đăng ký tác vụ. Hãy bấm "Thử lại cùng mã yêu cầu" với cùng tệp ảnh.',
         OUTPUT_UNAVAILABLE: 'Chưa truy cập được ảnh đã xử lý trong kho đầu ra. Hãy kiểm tra lại sau giây lát.',
-        PROCESSING_TIMEOUT: 'Xử lý ảnh quá thời gian cho phép (quá 5 phút). Vui lòng bắt đầu lượt tải mới.',
-        PROCESSING_FAILED: 'Lambda không thể xử lý ảnh này. Vui lòng thử lại với ảnh hợp lệ khác.',
-        OUTPUT_WRITE_FAILED: 'Không thể lưu đủ hai ảnh đầu ra. Vui lòng thử tải lại.',
+        PROCESSING_TIMEOUT: 'Xử lý ảnh quá thời gian cho phép. Hãy báo người phụ trách vận hành và bấm "Kiểm tra lại" sau khi tác vụ được phục hồi.',
+        PROCESSING_FAILED: 'Có lỗi trong quá trình xử lý ảnh. Hãy báo người phụ trách vận hành và bấm "Kiểm tra lại" sau khi tác vụ được phục hồi.',
+        OUTPUT_WRITE_FAILED: 'Chưa lưu được đủ hai ảnh đầu ra. Hãy báo người phụ trách vận hành và bấm "Kiểm tra lại" sau khi tác vụ được phục hồi.',
         NOT_FOUND: 'Không tìm thấy tác vụ ảnh thuộc sản phẩm này.',
         UNAUTHORIZED: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
         FORBIDDEN: 'Bạn không có quyền quản trị để thao tác ảnh AWS.'
@@ -669,6 +669,8 @@ UTEGear.AwsImageJobs = {
                 const job = await transport.getJob(state.product.id, state.jobId, { manualRecheck });
                 if (currentRevision !== state.revision || !authorized()) return;
                 state.job = job;
+                // Recovery can reopen the same job. Never display previews from its previous attempt.
+                if (job.status !== 'READY') revokePreviews();
                 if (job.isApplied) {
                     state.applied = {
                         jobId: job.jobId,
