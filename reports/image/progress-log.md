@@ -38,8 +38,8 @@
   - Mẫu `landscape.jpg` cho ra thumbnail `2.857` byte (giảm `67,84%`) và detail `9.872` byte — khớp từng byte với kết quả chạy AWS thật trong [`aws02-04/ket-qua-nghiem-thu.json`](../../aws02-04/ket-qua-nghiem-thu.json).
   - Thời gian xử lý cục bộ (Python/Pillow trên Windows): trung vị **42,47 ms** (min `12,51 ms`, max `313,30 ms`).
 - Kiểm thử bổ sung trong [`test_lambda_handler.py`](../../img01/test_lambda_handler.py) và [`test_measure_images.py`](../../img01/test_measure_images.py):
-  - Bổ sung kiểm tra sự kiện lặp sau `READY` (giữ nguyên `outputKeys`/`outputs`, trả `SKIPPED/JOB_NOT_PENDING`), sự kiện lặp sau `FAILED`, ảnh APNG (`UNSUPPORTED_FORMAT`) và ảnh vượt 25 triệu pixel (`IMAGE_TOO_LARGE`) đi qua `process_record`.
-  - Chạy `python -m unittest discover -s img01 -p "test_*.py" -v`: **16/16 test đạt**.
+  - Bổ sung kiểm tra sự kiện lặp sau `READY` (giữ nguyên `outputKeys`/`outputs`, trả `SKIPPED`), sự kiện lặp sau lỗi dữ liệu `FAILED`, ảnh APNG (`UNSUPPORTED_FORMAT`) và ảnh vượt 25 triệu pixel (`IMAGE_TOO_LARGE`) đi qua `process_record`.
+  - Chạy `python -m unittest discover -s img01 -p "test_*.py" -v` sau khi đồng bộ `main`: **22/22 test đạt** (gồm 16 test `IMG-01..04` + test `IMG-06`).
 - Phạm vi / phần còn thiếu: máy cục bộ không có credential AWS nên chưa đo thời gian S3→READY và chưa lấy log CloudWatch trực tiếp của ca phát lại sự kiện T05 trên AWS dev (tách riêng với phạm vi `IMG-06` của v1.4).
 
 ## IMG-05 — Bàn giao cấu hình ảnh và kịch bản demo
@@ -50,3 +50,15 @@
   - Bảng cấu hình toàn bộ tham số ảnh (`4 MiB`, `25M pixel`, `320 px`, `1.200 px`, JPEG `quality=85`, watermark 20%/3%/75% từ `watermark.png`), kèm lệnh test và đóng gói lại ZIP Lambda.
   - Bảng phân tích chi tiết số liệu đo 10 ảnh từ `IMG-04` để đưa vào báo cáo và slide bảo vệ.
   - Kịch bản demo cho TV3 (mốc 2:10–3:30 trong 6 phút), bài tập tự sửa nhanh (`320 px → 400 px`) và 5 câu hỏi luyện vấn đáp kèm đáp án kỹ thuật.
+
+## IMG-06 — Phân loại lỗi thực thi và phục hồi job có kiểm soát
+
+- Ngày kiểm tra: 19/12/2026. Trạng thái: **Chờ kiểm tra** (đã hoàn thiện mã xử lý & unit test cục bộ; chờ review/merge PR và nghiệm thu thực tế trên AWS dev cùng `AWS-06`, `AWS-07` và `BE-06`).
+- Mã nguồn & công cụ phục hồi dev: [`lambda_handler.py`](../../img01/lambda_handler.py), [`recover_job.py`](../../img01/recover_job.py), [`img01/README.md`](../../img01/README.md).
+- Đã làm:
+  - Phân biệt rõ lỗi dữ liệu (`ImageInputError` → ghi `FAILED` và kết thúc bình thường cho `T02`) với lỗi thực thi (`ExecutionFailureError` khi lỗi đọc/ghi S3, exception runtime, hoặc lượt retry gặp job đang `PROCESSING` / `FAILED` lỗi thực thi → ném lỗi ra khỏi `lambda_handler` để AWS Lambda retry và đẩy vào SQS On-failure destination).
+  - Giữ bảo vệ `READY` tuyệt đối (`JOB_ALREADY_READY` → trả `SKIPPED` bình thường cho `T05`), giữ `JOB_TERMINAL_INPUT_ERROR` trả `SKIPPED` khi phát lại ảnh lỗi dữ liệu.
+  - Bổ sung `attemptId` (UUID v4) mỗi lần claim `PENDING → PROCESSING`; `_transition` kiểm tra đồng thời `status`, `processingStartedAt` và `attemptId`, đồng thời `REMOVE #error` khi chuyển `READY`.
+  - Xây dựng [`recover_job.py`](../../img01/recover_job.py) hỗ trợ trích `requestPayload` từ bản ghi SQS On-failure (từ chối envelope SQS thô) và mở lại có điều kiện job `PROCESSING` treo hoặc `FAILED` lỗi thực thi về `PENDING` (ghi `errorHistory`, tăng `recoveryCount`, dọn `processingStartedAt`/`attemptId`/`outputs`/`outputKeys`/`error`, từ chối `READY` và lỗi dữ liệu ảnh).
+- Kết quả kiểm thử (`python -m unittest discover -s img01 -p "test_*.py" -v`): **21/21 test đạt** (`test_lambda_handler.py` 10 test, `test_recover_job.py` 3 test, `test_input_validation.py` 5 test, `test_image_processing.py` 3 test). Bao gồm ca `lambda_handler` truyền lỗi thực thi ra runtime, retry trên `PROCESSING` không trả `SKIPPED`, lượt cũ mang `attemptId` cũ bị từ chối sau phục hồi, trích `requestPayload` SQS và phục hồi về `READY` không còn `error`.
+- Phần còn thiếu: phối hợp TV2 (Huy) cấu hình `AWS-06` (SQS On-failure), TV1 (Sơn) đối chiếu `attemptId` ở `BE-06` và chạy nghiệm thu `AWS-07` (`T06`–`T07`) trên AWS dev (Free Plan).

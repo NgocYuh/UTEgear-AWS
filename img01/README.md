@@ -26,3 +26,11 @@ AWS-02 đã đóng gói các file `input_validation.py`, `image_processing.py`, 
 
 - Đo dung lượng & kích thước trên 10 ảnh trong repo bằng `python img01/measure_images.py` (xuất kết quả ra [`reports/image/img04-measurement-results.json`](../reports/image/img04-measurement-results.json)).
 - Hướng dẫn chỉnh thông số ảnh, giải thích số liệu đo và kịch bản demo phần TV3 xem tại [`reports/image/img05-handover-and-demo.md`](../reports/image/img05-handover-and-demo.md).
+
+## IMG-06 — Phân loại lỗi thực thi & phục hồi job dev có kiểm soát
+
+- `lambda_handler.py` tách rõ hai nhóm lỗi:
+  - Lỗi dữ liệu ảnh (`ImageInputError`: `INVALID_IMAGE`, `UNSUPPORTED_FORMAT`, `IMAGE_TOO_LARGE`, `FILE_TOO_LARGE`): ghi `FAILED` kèm mã lỗi và kết thúc bình thường (`T02`).
+  - Lỗi thực thi (`ExecutionFailureError`: lỗi đọc/ghi S3, lỗi runtime ngoài ý muốn, hoặc lượt retry gặp job đang kẹt ở `PROCESSING` / `FAILED` lỗi thực thi): không trả `SKIPPED` thành công; ném lỗi để AWS Lambda retry bất đồng bộ và đẩy invocation record sang SQS On-failure destination (`T06`).
+- Mỗi lần claim `PENDING → PROCESSING` cấp `attemptId` mới; cập nhật `READY`/`FAILED` kiểm tra cả `status`, `processingStartedAt` và `attemptId`, đồng thời `REMOVE #error` khi về `READY`.
+- `recover_job.py` (công cụ dev ngoài gói Lambda) dùng để trích `requestPayload` từ bản ghi SQS On-failure và mở lại có điều kiện job `PROCESSING` treo hoặc `FAILED` lỗi thực thi về `PENDING` cùng `jobId` (không mở lại job `READY` hoặc lỗi ảnh, không ghi đè ảnh gốc S3 hay PostgreSQL).

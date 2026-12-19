@@ -45,7 +45,7 @@ Các task phát sinh dưới đây đều **Chưa làm**, ngày và kết quả 
 |---|---|---|---:|---|---|---|---|
 | AWS-06 | TV2 (Huy) | Cấu hình On-failure destination SQS Standard và IAM | 2 | AWS-02–03 | Chưa làm | — | — |
 | AWS-07 | TV2 (Huy) | Nghiệm thu lỗi thực thi và quy trình chạy lại dev | 3 | AWS-06, IMG-06 | Chưa làm | — | — |
-| IMG-06 | TV3 (Minh) | Phân loại lỗi thực thi và phục hồi job có kiểm soát | 4 | IMG-03 | Chưa làm | — | — |
+| IMG-06 | TV3 (Minh) | Phân loại lỗi thực thi và phục hồi job có kiểm soát | 4 | IMG-03 | Chờ kiểm tra | 19/12/2026 | Đã triển khai phân biệt lỗi ảnh/lỗi thực thi (`ExecutionFailureError`), `attemptId` chống ghi đè lượt cũ, xóa `error` khi `READY` và công cụ phục hồi dev `img01/recover_job.py` (21/21 test đạt). Chờ review PR và phối hợp `AWS-06`, `BE-06`, `AWS-07` nghiệm thu `T06`–`T07` trên AWS dev. [Nhật ký IMG-06](reports/image/progress-log.md#img-06--phân-loại-lỗi-thực-thi-và-phục-hồi-job-có-kiểm-soát). |
 | BE-06 | TV1 (Sơn) | Đối chiếu API trạng thái và lý do lỗi sau phục hồi | 2 | BE-03, BE-05, IMG-06 | Chưa làm | — | — |
 | FE-06 | TV4 (Hương) | Kiểm thử giao diện lỗi và kết quả sau chạy lại dev | 2 | FE-04, BE-06, AWS-07 | Chưa làm | — | — |
 
