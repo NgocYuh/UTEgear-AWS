@@ -65,6 +65,8 @@ Toàn bộ mã Lambda xử lý ảnh nằm trong [`img01/`](../../img01/README.m
 
 ## 3. Kịch bản demo phần TV3 (Mốc 2:10–3:30 trong kịch bản 6 phút)
 
+Kịch bản điều phối v1.4 hiện hành ở [bàn giao chung](../../docs/frontend/aws-image-demo-and-handoff.md). Giữ mốc thời gian này; ba ca của nhóm gồm hợp lệ, sự kiện lặp READY và lỗi thực thi/chạy lại từ SQS đã chuẩn bị trước. Phần ảnh hỏng dưới đây là ca giải thích bổ sung hoặc phương án demo khi môi trường SQS chưa sẵn sàng, không thay thế minh chứng phục hồi AWS-07.
+
 1. **Mở đầu (15 giây):** Tiếp nhận phần TV2 vừa tra log CloudWatch theo `jobId`, TV3 chuyển sang bucket S3 Output và bảng DynamoDB.
 2. **Kiểm tra 2 file đầu ra trên S3 Output (25 giây):**
    - Chỉ đúng đường dẫn `jobs/{jobId}/thumbnail.jpg` và `jobs/{jobId}/detail.jpg`.
@@ -72,7 +74,7 @@ Toàn bộ mã Lambda xử lý ảnh nằm trong [`img01/`](../../img01/README.m
 3. **Đối chiếu DynamoDB + ca ảnh lỗi / sự kiện lặp (40 giây):**
    - Mở item `READY` trong DynamoDB: chỉ `input` (độ phân giải gốc, byte), `outputs` (`thumbnail` và `detail` width/height/sizeBytes) và `outputKeys`.
    - Mở item `FAILED`: chỉ `error.code = "INVALID_IMAGE"`, `outputs = null` và S3 Output có `0` object.
-   - Giải thích cơ chế chống **sự kiện lặp (T05)**: Lambda đọc nhất quán mạnh (`ConsistentRead=True`), chỉ nhận job đang `PENDING` và dùng `ConditionExpression` kiểm tra `#status = :pending AND inputKey = :key` nên nếu S3 gửi trùng event thì Lambda trả `SKIPPED / JOB_NOT_PENDING` và giữ nguyên kết quả.
+   - Giải thích cơ chế chống **sự kiện lặp (T05)**: Lambda đọc nhất quán (`ConsistentRead=True`), claim PENDING có điều kiện và cấp attemptId. Theo IMG-06 hiện hành: event gặp READY trả `SKIPPED / JOB_ALREADY_READY`, giữ kết quả; event gặp PROCESSING chưa giải quyết ném `PROCESSING_UNRESOLVED` để native retry tiếp tục tới SQS khi thất bại. FAILED lỗi ảnh được bỏ qua, FAILED lỗi thực thi tiếp tục báo lỗi. Không mô tả mọi event trùng là thành công SKIPPED.
 
 ---
 

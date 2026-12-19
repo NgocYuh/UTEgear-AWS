@@ -25,7 +25,7 @@
 
 ## FE-03: Hiển thị thumbnail và ảnh chi tiết có watermark trên storefront
 
-- Trạng thái: `IN REVIEW` (đã triển khai đầy đủ hiển thị `awsPrimaryImage` theo BE-04 và kiểm thử cục bộ; đã merge PR #18, còn kiểm chứng trình duyệt với ảnh AWS thật ở `FE-04`).
+- Trạng thái hiện tại: **DONE / Hoàn thành**, đối soát 19/12/2026. PR #18 đã merge tại `f63c8e9`; FE-04/06 đã kiểm chứng catalog thumbnail/detail trên dev AWS thật và đọc ảnh AWS/Cloudinary thực tế trên Render. [Minh chứng](fe04-fe06-acceptance-2026-12-19.json). Các mốc dưới đây là lịch sử trước nghiệm thu bổ sung.
 - Branch: `feat/fe-03-aws-storefront-images` (kế thừa `feat/fe-02-aws-image-live`).
 - Phụ trách theo kế hoạch AWS: TV4 (Hương).
 - Ngày cập nhật: 2026-12-18.
@@ -40,7 +40,7 @@
   - `node --check` trên `main.js`, `autocomplete.js`, `views.js`: `PASS`.
   - `node --test tests/frontend/*.test.mjs`: **94/94 PASS** (gồm 5 test mới trong `tests/frontend/aws-storefront-images.test.mjs` cho thẻ sản phẩm, trang chi tiết, Quick View, autocomplete, wishlist và fallback Cloudinary).
 - Vướng mắc hoặc phần còn thiếu:
-  - Cần kiểm chứng trực quan cùng ảnh AWS thật trên Render tại `FE-04`.
+  - Đã bổ sung minh chứng FE-04/06 ngày 19/12; xem trạng thái hiện tại đầu mục.
 - Bước tiếp theo:
   - Chuẩn bị bộ tài liệu điều phối demo & bàn giao (`FE-05`), sau đó chạy kiểm thử trình duyệt (`FE-04`) khi Render bật cấu hình AWS thật.
 
@@ -50,7 +50,7 @@
 
 ## FE-02: Nối upload, xem trước và Áp dụng ảnh với API thật
 
-- Trạng thái: `IN REVIEW` (đã hoàn thiện kết nối live API `BE-02`–`BE-04` và kiểm thử cục bộ; chờ môi trường Render bật cấu hình AWS thật để nghiệm thu toàn luồng).
+- Trạng thái hiện tại: **Chờ kiểm tra / IN REVIEW** cho luồng admin Render trên bản deploy cuối. Mã đã merge tại `a33b0c5`; form upload, preview và Apply đã đạt trên dev H2 + AWS thật trong FE-04/06. Huy xác nhận Render đã cấu hình và upload hoạt động; không còn chờ cấp môi trường. [Minh chứng](fe04-fe06-acceptance-2026-12-19.json), [bàn giao cuối](../release-handoff-2026-12-19.md). Các mốc bên dưới giữ lại lịch sử.
 - Branch: `feat/fe-02-aws-image-live` (kế thừa `codex/be-04-aws-apply` và `feat/fe-01-aws-image-ui`).
 - Phụ trách theo kế hoạch AWS: TV4 (Hương).
 - Ngày cập nhật: 2026-12-18.
@@ -67,7 +67,7 @@
   - `node --check src/main/resources/static/js/domain/aws-image-jobs.js`: `PASS`.
   - `node --test tests/frontend/aws-image-jobs.test.mjs`: **11/11 PASS** (gồm 2 ca live mới cho toàn luồng BE-02–04, refresh JWT 401, retry khi mất phản hồi mạng và kiểm tra preview sản phẩm `INACTIVE`).
 - Vướng mắc hoặc phần còn thiếu:
-  - Chờ cấu hình biến môi trường AWS và quyền IAM của Spring Boot trên Render thử để nghiệm thu thực tế với S3/Lambda/DynamoDB thật.
+  - Môi trường đã được Huy xác nhận cấu hình; còn chốt luồng admin trên bản Render sau merge/deploy cuối, không dùng kết quả dev để tự đóng.
 - Bước tiếp theo:
   - Triển khai `FE-03` (hiển thị thumbnail và ảnh chi tiết có watermark trên storefront) và kiểm thử trình duyệt ở `FE-04`.
 
