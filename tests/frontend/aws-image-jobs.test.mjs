@@ -9,6 +9,69 @@ const servedRaw = fs.readFileSync(new URL('../../src/main/resources/static/js/mo
 const templateHtml = fs.readFileSync(new URL('../../src/main/resources/templates/admin/products/list.html', import.meta.url), 'utf8');
 const scriptCode = fs.readFileSync(new URL('../../src/main/resources/static/js/domain/aws-image-jobs.js', import.meta.url), 'utf8');
 const contract = JSON.parse(contractRaw);
+const recovery = JSON.parse(fs.readFileSync(new URL('../../docs/api/mock/aws-image-recovery.json', import.meta.url), 'utf8'));
+
+test('FE-06 rechecks the same failed job through recovery without uploading or applying automatically', async () => {
+    let stage = 'timeout';
+    let uploads = 0;
+    let applies = 0;
+    const seenJobs = [];
+    const original = { jobId: 'old-applied', imageVersion: 3 };
+    const transport = {
+        mode: 'live',
+        async upload() { uploads++; return structuredClone(recovery.api.stalled.body); },
+        async getJob(productId, jobId) {
+            seenJobs.push(jobId);
+            return structuredClone(recovery.api[stage].body);
+        },
+        async fetchPreviewBlob() { return new Blob(['preview'], { type: 'image/jpeg' }); },
+        async apply() { applies++; throw Error('Recovery must not apply automatically'); }
+    };
+    const h = createHarness({ transport });
+    h.controller.setProduct({ id: 102, status: 'ACTIVE', awsPrimaryImage: original });
+    h.submitFile({ name: 'valid.jpg', type: 'image/jpeg', size: 100 });
+    await h.waitFor(() => h.controller.state.job?.status === 'FAILED');
+    const id = h.controller.state.jobId;
+    assert.match(h.elements['[data-aws-error-box]'].textContent, /PROCESSING_TIMEOUT.*Kiểm tra lại/);
+    assert.equal(h.elements['[data-aws-apply]'].hidden, true);
+    for (stage of ['reopened', 'retry', 'recovered']) {
+        h.click('[data-aws-recheck]');
+        await h.waitFor(() => !h.controller.state.busy && h.controller.state.job?.status === recovery.api[stage].body.status);
+        assert.equal(h.controller.state.jobId, id);
+        assert.equal(h.elements['[data-aws-error-box]'].hidden, true);
+        if (stage !== 'recovered') assert.equal(h.elements['[data-aws-preview-grid]'].hidden, true);
+    }
+    assert.equal(h.elements['[data-aws-preview-grid]'].hidden, false);
+    assert.equal(h.elements['[data-aws-apply]'].disabled, false);
+    assert.equal(h.controller.state.applied.jobId, original.jobId);
+    assert.equal(uploads, 1);
+    assert.equal(applies, 0);
+    assert.ok(seenJobs.every(jobId => jobId === id));
+    h.logout();
+});
+
+test('FE-06 removes previous attempt previews when a READY job is reopened', async () => {
+    let stage = 'recovered';
+    const transport = {
+        mode: 'live',
+        async upload() { return structuredClone(recovery.api.stalled.body); },
+        async getJob() { return structuredClone(recovery.api[stage].body); },
+        async fetchPreviewBlob() { return new Blob(['preview'], { type: 'image/jpeg' }); }
+    };
+    const h = createHarness({ transport });
+    h.controller.setProduct({ id: 102, status: 'ACTIVE' });
+    h.submitFile({ name: 'valid.jpg', type: 'image/jpeg', size: 100 });
+    await h.waitFor(() => !h.elements['[data-aws-preview-grid]'].hidden);
+    stage = 'reopened';
+    h.click('[data-aws-recheck]');
+    await h.waitFor(() => !h.controller.state.busy && h.controller.state.job?.status === 'PENDING');
+    assert.equal(h.elements['[data-aws-preview-grid]'].hidden, true);
+    assert.equal(h.elements['[data-aws-preview-thumbnail]'].src, '');
+    assert.equal(h.elements['[data-aws-preview-detail]'].src, '');
+    assert.equal(h.elements['[data-aws-apply]'].hidden, true);
+    assert.equal(h.revokedUrls.length, 2);
+    h.logout();
+});
 
 function makeElement(tag = 'div') {
     const listeners = new Map();
@@ -145,7 +208,8 @@ function createHarness(options = {}) {
     const controller = context.UTEGear.AwsImageJobs.init(root, {
         contract: structuredClone(contract),
         pollIntervalMs: options.pollIntervalMs ?? 5,
-        pollTimeoutMs: options.pollTimeoutMs ?? 40,
+        // Normal cases need room for VM/CI scheduling; the deadline test sets its own short window.
+        pollTimeoutMs: options.pollTimeoutMs ?? 200,
         transport: options.transport
     });
 
@@ -157,7 +221,7 @@ function createHarness(options = {}) {
 
     const click = selector => elements[selector].dispatchEvent({ type: 'click', preventDefault() {} });
 
-    const waitFor = async (predicate, timeoutMs = 400) => {
+    const waitFor = async (predicate, timeoutMs = 1000) => {
         const start = Date.now();
         while (!predicate()) {
             if (Date.now() - start > timeoutMs) throw new Error('Timed out waiting for condition');
