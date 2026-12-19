@@ -240,6 +240,28 @@ class AwsImageFlowTest {
     }
 
     @Test
+    void followsSameJobThroughRecoveryWithoutPublishingPartialOutputsOrStaleErrors() throws Exception {
+        var item = jobs.get(a);
+        item.put("status", fromS("FAILED"));
+        item.put("error", fromM(Map.of("code", fromS("PROCESSING_TIMEOUT"), "message", fromS("Timeout"))));
+        read(a).andExpect(status().isOk()).andExpect(jsonPath("$.error.code").value("PROCESSING_TIMEOUT"))
+                .andExpect(jsonPath("$.outputs").doesNotExist());
+        for (String state : java.util.List.of("PENDING", "PROCESSING")) {
+            item.put("status", fromS(state));
+            read(a).andExpect(status().isOk()).andExpect(jsonPath("$.status").value(state))
+                    .andExpect(jsonPath("$.error").doesNotExist()).andExpect(jsonPath("$.outputs").doesNotExist());
+            mvc.perform(get(base + a + "/preview/detail").with(user("admin").roles("ADMIN")))
+                    .andExpect(status().isConflict());
+            apply(a, 0).andExpect(status().isConflict());
+        }
+        verifyNoInteractions(s3);
+        item.put("status", fromS("READY"));
+        read(a).andExpect(status().isOk()).andExpect(jsonPath("$.jobId").value(a.toString()))
+                .andExpect(jsonPath("$.error").doesNotExist()).andExpect(jsonPath("$.outputs.detail").exists())
+                .andExpect(jsonPath("$.outputs.thumbnail").exists());
+    }
+
+    @Test
     void returnsPendingAndFailedAsStatusOnly() throws Exception {
         var item = jobs.get(a);
         item.put("status", fromS("PENDING"));

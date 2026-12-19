@@ -1633,7 +1633,16 @@ Cập nhật cùng một mục khi task đổi trạng thái. Task `BLOCKED` ph�
 
 ### BE-05 — Sửa lỗi khởi động AWS trên Render
 
-- 19/12/2026 · `IN PROGRESS` · `codex/be-05-aws-httpclient`.
+- 19/12/2026 · `DONE` · `codex/be-05-aws-httpclient`. Đối soát main tại `5ed739c` xác nhận bản sửa đã merge qua [PR #19](https://github.com/NgocYuh/UTEgear-AWS/pull/19), commit `896124c`. Nghiệm thu Render của BE-02–05 vẫn chờ kiểm tra.
 - JDK 21 · `mvnw.cmd -B clean verify` thành công, 336 test đạt, 4 bỏ qua, 0 lỗi.
 - Tái hiện lỗi thiếu `TlsSocketStrategy` khi tạo DynamoDB client với HttpClient 5.3.1. Đồng bộ HttpClient 5.6.4 và HttpCore 5.4.3 theo AWS SDK 2.56.0.
 - `AwsImageClientStartupTest` khởi tạo và đóng hai client DynamoDB và S3 thật mà không gửi yêu cầu mạng. Sau khi merge cần deploy lại trên Render thử và kiểm tra upload ADMIN với AWS thật.
+
+### BE-06 — Trạng thái ảnh sau phục hồi
+
+- 19/12/2026 · `IN PROGRESS` · `codex/be-06-aws-recovery`. Đối soát IMG-06 qua [PR #22](https://github.com/NgocYuh/UTEgear-AWS/pull/22).
+- BE-03/05 đã giới hạn GET cho ADMIN, trả 401/403, kiểm tra productId, chỉ trả lỗi khi FAILED và chỉ công bố output khi READY. Giữ nguyên API, không thêm endpoint chạy lại.
+- BE-06 bổ sung điều kiện DynamoDB so khớp attemptId khi timeout. Job cũ chỉ được cập nhật nếu vẫn thiếu attemptId. Khi điều kiện thất bại, đọc nhất quán lại job.
+- Kiểm tra local 19/12/2026 đạt, chờ review. JDK 24, `mvnw.cmd -B clean verify` với Surefire argLine nạp sẵn byte-buddy-agent 1.14.19 và `-Dnet.bytebuddy.experimental=true` do sandbox chặn attach. BUILD SUCCESS, 338/342 đạt gồm 30 test ảnh AWS, 4 ca PostgresqlMigrationRepositoryTest bỏ qua do Docker không khả dụng. Không thay cấu hình Maven chung.
+- AWS SDK dùng mock. Chưa nghiệm thu Render cho BE-02–05 hoặc T06–T07 trên AWS dev cùng AWS-06/07. Chưa mở PR.
+- [Hợp đồng](../../docs/api/aws-image-jobs-contract.md) và [JSON mô phỏng GET trước và sau phục hồi](../../docs/api/mock/aws-image-recovery.json). AwsImageReadStoreTest kiểm tra hai lượt cùng thời điểm bắt đầu. AwsImageFlowTest kiểm tra cùng jobId, preview, Apply và lỗi cũ qua các trạng thái.

@@ -1,6 +1,6 @@
 # UTEGear — BE-01: Hợp đồng AWS image jobs
 
-Bản v1.3, ngày 06/12/2026. TV1 (Sơn) phụ trách theo kế hoạch cuối kỳ. Huy chốt thông số ảnh, giới hạn upload và quy tắc job treo cho triển khai; đây là hợp đồng thiết kế, chưa xác nhận hành vi đã chạy trên Render. Phạm vi gồm đặc tả API, mô hình dữ liệu và [mock JSON](mock/aws-image-jobs.json).
+Bản v1.4, ngày 19/12/2026 (BE-06). TV1 (Sơn) phụ trách theo kế hoạch cuối kỳ. Huy chốt thông số ảnh, giới hạn upload và quy tắc job treo cho triển khai; đây là hợp đồng thiết kế, chưa xác nhận hành vi đã chạy trên Render. Phạm vi gồm đặc tả API, mô hình dữ liệu và [mock JSON](mock/aws-image-jobs.json).
 
 ## 1. Luồng ảnh và quy ước
 
@@ -63,17 +63,24 @@ imageVersion thuộc sản phẩm và GET trả cả khi job đang xem chưa đ�
 | DynamoDB đăng ký upload | Bản ghi duy nhất theo productId/key, lưu fingerprint và jobId. Có thể dùng prefix cho item đăng ký trong cùng bảng. Ánh xạ và job được tạo cùng nhau. |
 | PostgreSQL | Bảng ứng viên product_aws_image gồm product_id BIGINT PK/FK, job_id UUID UNIQUE, thumbnail_key, detail_key, applied_at timestamptz, image_version BIGINT. |
 
-Spring Boot tạo PENDING, Lambda chuyển PENDING → PROCESSING khi job và inputKey khớp event. Chỉ ghi READY và metadata khi cả hai output đã ghi thành công. Ảnh hỏng hoặc lỗi cuối cùng chuyển PROCESSING → FAILED. Spring Boot có thể chuyển PENDING → FAILED theo quy tắc upload. Dùng cập nhật có điều kiện và không đưa READY/FAILED về trạng thái xử lý. Ghi log theo jobId, không công bố credential.
+Spring Boot tạo PENDING, Lambda chuyển PENDING → PROCESSING khi job và inputKey khớp event. Chỉ ghi READY và metadata khi cả hai output đã ghi thành công. Ảnh hỏng hoặc lỗi cuối cùng chuyển PROCESSING → FAILED. Spring Boot có thể chuyển PENDING → FAILED theo quy tắc upload. Dùng cập nhật có điều kiện và chỉ cho phép mở lại job theo mục 3.2. Ghi log theo jobId, không công bố credential.
 
 ### 3.1 Xử lý job treo đã chốt
 
-- Cấu hình Lambda xử lý ảnh timeout **60 giây**. Khi nhận event hợp lệ, chỉ một lần gọi được chuyển `PENDING → PROCESSING` bằng điều kiện; lưu `processingStartedAt` UTC bất biến. Event trùng khi job đã PROCESSING hoặc ở trạng thái cuối không khởi chạy thêm xử lý và không ghi đè kết quả.
-- Khi admin gọi GET trạng thái và thấy `PROCESSING` quá **5 phút** kể từ `processingStartedAt`, backend thử cập nhật có điều kiện: chỉ chuyển sang `FAILED`/`PROCESSING_TIMEOUT` nếu status vẫn là PROCESSING và `processingStartedAt` vẫn là giá trị đã đọc. Nếu điều kiện thất bại, đọc lại trạng thái hiện tại. Mốc 5 phút là chính sách của nhóm, không phải bảo đảm thời gian của AWS. Không có GET thì không tự chuyển; không yêu cầu scheduler trong phạm vi này.
-- Lambda chỉ ghi READY/FAILED khi status vẫn PROCESSING và `processingStartedAt` khớp lần đã nhận. Khi đã FAILED do timeout, kết quả muộn không được công bố hoặc áp dụng; output đã ghi dở có thể còn trong bucket riêng tư, không tự xóa. Người vận hành kiểm tra log theo jobId.
+- Cấu hình Lambda xử lý ảnh timeout **60 giây**. Khi nhận event hợp lệ, chỉ một lần gọi được chuyển `PENDING → PROCESSING` bằng điều kiện; lưu `processingStartedAt` UTC và `attemptId` UUID v4 mới cho từng lượt. Event trùng khi job đã PROCESSING hoặc ở trạng thái cuối không khởi chạy thêm xử lý và không ghi đè kết quả.
+- Khi admin gọi GET trạng thái và thấy `PROCESSING` quá **5 phút** kể từ `processingStartedAt`, backend thử cập nhật có điều kiện: chỉ chuyển sang `FAILED`/`PROCESSING_TIMEOUT` nếu status vẫn là PROCESSING và `productId`, `processingStartedAt`, `attemptId` cùng khớp bản đã đọc. Nếu job cũ thiếu `attemptId`, điều kiện phải kiểm tra `attribute_not_exists(attemptId)` để tránh ghi đè lượt mới vừa nhận job. Nếu điều kiện thất bại, đọc lại trạng thái hiện tại. Mốc 5 phút là chính sách của nhóm, không phải bảo đảm thời gian của AWS. Không có GET thì không tự chuyển; không yêu cầu scheduler trong phạm vi này.
+- Lambda chỉ ghi READY/FAILED khi status vẫn PROCESSING và cả `processingStartedAt` lẫn `attemptId` khớp lần đã nhận. Khi đã FAILED do timeout, kết quả muộn không được công bố hoặc áp dụng; output đã ghi dở có thể còn trong bucket riêng tư, không tự xóa. Người vận hành kiểm tra log theo jobId.
 - `PENDING` không tự đổi FAILED chỉ vì chờ quá 5 phút: S3/Lambda có thể giao event trễ và upload có thể chưa xác nhận. Sau 30 giây, giao diện hiện đang xử lý và cho kiểm tra lại. Với `UPLOAD_UNCERTAIN`, tiếp tục quy tắc retry cùng file/key ở mục 2.1; không tạo job mới cho đến khi kết quả upload được xác nhận. Với upload đã xác nhận nhưng chưa có event sau 5 phút, admin có thể kiểm tra log và chủ động tạo lượt tải mới với key mới; job cũ vẫn không tự áp dụng ảnh.
 - Khi `FAILED`, admin có thể chủ động tải lại bằng key mới. Cần kiểm thử timeout, hai GET đồng thời, READY cạnh tranh timeout, event đến lại và upload chưa rõ kết quả. Việc kiểm tra/thực thi thuộc BE-02/03, IMG-03 và AWS-04; các mốc chưa được đo thực tế.
 
 Đề xuất bổ sung awsPrimaryImage vào ProductDtos.Summary, ProductDtos.Detail và AdminDtos.ProductView. Giá trị null khi chưa có ảnh AWS đang dùng. Khi có, trả jobId, thumbnailUrl, detailUrl và appliedAt. Danh sách và ô nhỏ dùng thumbnail, ảnh chính dùng detail. Với sản phẩm INACTIVE từng áp dụng ảnh, AdminDtos.ProductView vẫn trả jobId và appliedAt, để thumbnailUrl/detailUrl là null và dùng jobId để xem preview có xác thực. Các trường Cloudinary tiếp tục phục vụ dữ liệu hiện hành.
+
+### 3.2 Phục hồi trên môi trường dev (BE-06)
+
+- Lỗi dữ liệu như `INVALID_IMAGE` kết thúc ở `FAILED`. Với job treo ở `PROCESSING` hoặc `FAILED` do lỗi thực thi, người vận hành xác nhận lượt cũ đã kết thúc, sửa nguyên nhân rồi dùng [công cụ IMG-06](../../img01/recover_job.py) để mở lại có điều kiện về `PENDING`. Phát lại sự kiện gốc từ `requestPayload` giữ nguyên `jobId`. Không mở lại `READY`, không ghi đè ảnh gốc và không thêm API chạy lại.
+- [Mẫu GET trước và sau phục hồi](mock/aws-image-recovery.json) mô tả một job từ `PROCESSING` qua `FAILED` với `PROCESSING_TIMEOUT`, sau đó `PENDING → PROCESSING → READY`. Mẫu ảnh hỏng `api.failed` trong [mock chung](mock/aws-image-jobs.json) là ca độc lập.
+- GET trả 200 cho cả bốn trạng thái. Chỉ `FAILED` có `error` khác null. Khi phục hồi thành công, Lambda xóa lỗi hiện hành. `attemptId`, `errorHistory` và `recoveryCount` chỉ lưu nội bộ. Trước `READY`, `outputs` là null kể cả khi S3 đã có một phần ảnh, preview và Apply trả 409 `JOB_NOT_READY`. Ảnh đã áp dụng giữ nguyên đến khi admin Apply thành công.
+- GET và preview vẫn yêu cầu ADMIN. Thiếu xác thực trả 401, thiếu quyền trả 403, job không thuộc sản phẩm trả 404.
 
 ## 4. Lỗi HTTP và JSON mẫu
 

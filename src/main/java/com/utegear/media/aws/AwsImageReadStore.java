@@ -3,6 +3,7 @@ package com.utegear.media.aws;
 import com.utegear.exception.ApiException;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -41,20 +42,28 @@ final class AwsImageReadStore {
                 var started = item.get("processingStartedAt");
                 Instant now = Instant.now();
                 if (started != null && Instant.parse(started.s()).plus(TIMEOUT).isBefore(now)) {
+                    var values = new HashMap<String, AttributeValue>();
+                    values.put(":processing", AttributeValue.fromS("PROCESSING"));
+                    values.put(":started", started);
+                    values.put(":product", item.get("productId"));
+                    values.put(":failed", AttributeValue.fromS("FAILED"));
+                    values.put(":now", AttributeValue.fromS(now.toString()));
+                    values.put(":error", AttributeValue.fromM(Map.of(
+                            "code", AttributeValue.fromS("PROCESSING_TIMEOUT"),
+                            "message", AttributeValue.fromS("Xử lý ảnh quá thời gian cho phép."))));
+                    // A legacy snapshot must never expire a newly claimed attempt.
+                    var attempt = item.get("attemptId");
+                    if (attempt != null) {
+                        values.put(":attempt", attempt);
+                    }
                     try {
                         return dynamo.updateItem(r -> r.tableName(table).key(key)
                                 .conditionExpression("#status = :processing AND processingStartedAt = :started"
-                                        + " AND productId = :product")
+                                        + " AND productId = :product AND "
+                                        + (attempt == null ? "attribute_not_exists(attemptId)" : "attemptId = :attempt"))
                                 .updateExpression("SET #status = :failed, #error = :error, updatedAt = :now")
                                 .expressionAttributeNames(Map.of("#status", "status", "#error", "error"))
-                                .expressionAttributeValues(Map.of(
-                                        ":processing", AttributeValue.fromS("PROCESSING"),
-                                        ":started", started, ":product", item.get("productId"),
-                                        ":failed", AttributeValue.fromS("FAILED"),
-                                        ":now", AttributeValue.fromS(now.toString()),
-                                        ":error", AttributeValue.fromM(Map.of(
-                                                "code", AttributeValue.fromS("PROCESSING_TIMEOUT"),
-                                                "message", AttributeValue.fromS("Xử lý ảnh quá thời gian cho phép.")))))
+                                .expressionAttributeValues(values)
                                 .returnValues(ReturnValue.ALL_NEW)).attributes();
                     } catch (ConditionalCheckFailedException changed) {
                         return read(key, productId);

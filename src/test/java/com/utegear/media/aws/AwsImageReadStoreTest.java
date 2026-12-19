@@ -59,6 +59,8 @@ class AwsImageReadStoreTest {
             var request = builder.build();
             assertThat(request.conditionExpression()).contains("#status = :processing", "processingStartedAt = :started");
             var values = request.expressionAttributeValues();
+            assertThat(request.conditionExpression()).contains("attribute_not_exists(attemptId)");
+            assertThat(values).doesNotContainKey(":attempt");
             assertThat(values.get(":started")).isEqualTo(started);
             assertThat(values.get(":error").m().get("code").s()).isEqualTo("PROCESSING_TIMEOUT");
             if (!state.compareAndSet(initial, item("FAILED"))) {
@@ -72,6 +74,27 @@ class AwsImageReadStoreTest {
             assertThat(first.get()).isEqualTo(item("FAILED"));
             assertThat(second.get()).isEqualTo(item("FAILED"));
         }
+    }
+
+    @Test
+    void staleTimeoutCannotExpireNewAttemptWithIdenticalStartTime() {
+        var old = new java.util.HashMap<>(item("PROCESSING"));
+        old.put("attemptId", fromS(UUID.randomUUID().toString()));
+        var recovered = new java.util.HashMap<>(old);
+        recovered.put("attemptId", fromS(UUID.randomUUID().toString()));
+        when(dynamo.getItem(ArgumentMatchers.<Consumer<GetItemRequest.Builder>>any()))
+                .thenReturn(GetItemResponse.builder().item(old).build())
+                .thenReturn(GetItemResponse.builder().item(recovered).build());
+        when(dynamo.updateItem(ArgumentMatchers.<Consumer<UpdateItemRequest.Builder>>any())).thenAnswer(call -> {
+            var builder = UpdateItemRequest.builder();
+            call.<Consumer<UpdateItemRequest.Builder>>getArgument(0).accept(builder);
+            var request = builder.build();
+            assertThat(request.conditionExpression()).contains("AND attemptId = :attempt");
+            assertThat(request.expressionAttributeValues()).containsEntry(":attempt", old.get("attemptId"));
+            throw ConditionalCheckFailedException.builder().build();
+        });
+        assertThat(store.job(102, id, true)).isEqualTo(recovered);
+        verify(dynamo).updateItem(ArgumentMatchers.<Consumer<UpdateItemRequest.Builder>>any());
     }
 
     @Test
