@@ -1,0 +1,148 @@
+{
+  "version": "1.4",
+  "api": {
+    "stalled": {
+      "method": "GET",
+      "path": "/api/admin/products/102/aws-image-jobs/9131bc13-5cc1-4914-b581-3ddd50b8a504",
+      "httpStatus": 200,
+      "body": {
+        "productId": 102,
+        "jobId": "9131bc13-5cc1-4914-b581-3ddd50b8a504",
+        "status": "PROCESSING",
+        "createdAt": "2026-12-04T01:00:00Z",
+        "updatedAt": "2026-12-04T01:00:01Z",
+        "input": {
+          "contentType": "image/jpeg",
+          "sizeBytes": 850000,
+          "width": null,
+          "height": null
+        },
+        "outputs": null,
+        "error": null,
+        "isApplied": false,
+        "imageVersion": 0
+      },
+      "headers": {
+        "Cache-Control": "no-store"
+      }
+    },
+    "timeout": {
+      "method": "GET",
+      "path": "/api/admin/products/102/aws-image-jobs/9131bc13-5cc1-4914-b581-3ddd50b8a504",
+      "httpStatus": 200,
+      "body": {
+        "productId": 102,
+        "jobId": "9131bc13-5cc1-4914-b581-3ddd50b8a504",
+        "status": "FAILED",
+        "createdAt": "2026-12-04T01:00:00Z",
+        "updatedAt": "2026-12-04T01:05:02Z",
+        "input": {
+          "contentType": "image/jpeg",
+          "sizeBytes": 850000,
+          "width": null,
+          "height": null
+        },
+        "outputs": null,
+        "error": {
+          "code": "PROCESSING_TIMEOUT",
+          "message": "Xử lý ảnh quá thời gian cho phép."
+        },
+        "isApplied": false,
+        "imageVersion": 0
+      },
+      "headers": {
+        "Cache-Control": "no-store"
+      }
+    },
+    "reopened": {
+      "method": "GET",
+      "path": "/api/admin/products/102/aws-image-jobs/9131bc13-5cc1-4914-b581-3ddd50b8a504",
+      "httpStatus": 200,
+      "body": {
+        "productId": 102,
+        "jobId": "9131bc13-5cc1-4914-b581-3ddd50b8a504",
+        "status": "PENDING",
+        "createdAt": "2026-12-04T01:00:00Z",
+        "updatedAt": "2026-12-04T01:07:00Z",
+        "input": {
+          "contentType": "image/jpeg",
+          "sizeBytes": 850000,
+          "width": null,
+          "height": null
+        },
+        "outputs": null,
+        "error": null,
+        "isApplied": false,
+        "imageVersion": 0
+      },
+      "headers": {
+        "Cache-Control": "no-store"
+      }
+    },
+    "retry": {
+      "method": "GET",
+      "path": "/api/admin/products/102/aws-image-jobs/9131bc13-5cc1-4914-b581-3ddd50b8a504",
+      "httpStatus": 200,
+      "body": {
+        "productId": 102,
+        "jobId": "9131bc13-5cc1-4914-b581-3ddd50b8a504",
+        "status": "PROCESSING",
+        "createdAt": "2026-12-04T01:00:00Z",
+        "updatedAt": "2026-12-04T01:07:01Z",
+        "input": {
+          "contentType": "image/jpeg",
+          "sizeBytes": 850000,
+          "width": null,
+          "height": null
+        },
+        "outputs": null,
+        "error": null,
+        "isApplied": false,
+        "imageVersion": 0
+      },
+      "headers": {
+        "Cache-Control": "no-store"
+      }
+    },
+    "recovered": {
+      "method": "GET",
+      "path": "/api/admin/products/102/aws-image-jobs/9131bc13-5cc1-4914-b581-3ddd50b8a504",
+      "httpStatus": 200,
+      "body": {
+        "productId": 102,
+        "jobId": "9131bc13-5cc1-4914-b581-3ddd50b8a504",
+        "status": "READY",
+        "createdAt": "2026-12-04T01:00:00Z",
+        "updatedAt": "2026-12-04T01:07:03Z",
+        "input": {
+          "contentType": "image/jpeg",
+          "sizeBytes": 850000,
+          "width": 1600,
+          "height": 1200
+        },
+        "outputs": {
+          "thumbnail": {
+            "contentType": "image/jpeg",
+            "width": 320,
+            "height": 240,
+            "sizeBytes": 22000,
+            "previewUrl": "/api/admin/products/102/aws-image-jobs/9131bc13-5cc1-4914-b581-3ddd50b8a504/preview/thumbnail"
+          },
+          "detail": {
+            "contentType": "image/jpeg",
+            "width": 1200,
+            "height": 900,
+            "sizeBytes": 185000,
+            "previewUrl": "/api/admin/products/102/aws-image-jobs/9131bc13-5cc1-4914-b581-3ddd50b8a504/preview/detail"
+          }
+        },
+        "error": null,
+        "isApplied": false,
+        "imageVersion": 0
+      },
+      "headers": {
+        "Cache-Control": "no-store"
+      }
+    }
+  }
+}
