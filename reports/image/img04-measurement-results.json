@@ -1,0 +1,238 @@
+{
+  "sampleCount": 10,
+  "environment": "local-python-pillow (khong do mang S3/DynamoDB that)",
+  "summary": {
+    "totalSourceBytes": 6294327,
+    "totalThumbnailBytes": 54365,
+    "totalDetailBytes": 415892,
+    "aggregateThumbnailReductionPct": 99.14,
+    "medianThumbnailReductionPct": 77.34,
+    "largeSampleCount": 7,
+    "largeAggregateThumbnailReductionPct": 99.19,
+    "medianLocalProcessingMs": 13.59,
+    "minLocalProcessingMs": 4.01,
+    "maxLocalProcessingMs": 72.08
+  },
+  "samples": [
+    {
+      "file": "img01/samples/landscape.jpg",
+      "contentType": "image/jpeg",
+      "sourceWidth": 640,
+      "sourceHeight": 360,
+      "orientedWidth": 640,
+      "orientedHeight": 360,
+      "sourceBytes": 8884,
+      "thumbnail": {
+        "width": 320,
+        "height": 180,
+        "bytes": 2857,
+        "reductionPct": 67.84
+      },
+      "detail": {
+        "width": 640,
+        "height": 360,
+        "bytes": 9872,
+        "reductionPct": -11.12
+      },
+      "localProcessingMs": 12.59
+    },
+    {
+      "file": "img01/samples/portrait.png",
+      "contentType": "image/png",
+      "sourceWidth": 360,
+      "sourceHeight": 640,
+      "orientedWidth": 360,
+      "orientedHeight": 640,
+      "sourceBytes": 2864,
+      "thumbnail": {
+        "width": 180,
+        "height": 320,
+        "bytes": 2966,
+        "reductionPct": -3.56
+      },
+      "detail": {
+        "width": 360,
+        "height": 640,
+        "bytes": 8089,
+        "reductionPct": -182.44
+      },
+      "localProcessingMs": 12.05
+    },
+    {
+      "file": "img01/samples/small.jpg",
+      "contentType": "image/jpeg",
+      "sourceWidth": 80,
+      "sourceHeight": 60,
+      "orientedWidth": 80,
+      "orientedHeight": 60,
+      "sourceBytes": 1356,
+      "thumbnail": {
+        "width": 80,
+        "height": 60,
+        "bytes": 1003,
+        "reductionPct": 26.03
+      },
+      "detail": {
+        "width": 80,
+        "height": 60,
+        "bytes": 1120,
+        "reductionPct": 17.4
+      },
+      "localProcessingMs": 4.01
+    },
+    {
+      "file": "img01/samples/transparent.png",
+      "contentType": "image/png",
+      "sourceWidth": 120,
+      "sourceHeight": 90,
+      "orientedWidth": 120,
+      "orientedHeight": 90,
+      "sourceBytes": 484,
+      "thumbnail": {
+        "width": 120,
+        "height": 90,
+        "bytes": 1466,
+        "reductionPct": -202.89
+      },
+      "detail": {
+        "width": 120,
+        "height": 90,
+        "bytes": 1705,
+        "reductionPct": -252.27
+      },
+      "localProcessingMs": 4.03
+    },
+    {
+      "file": "img01/samples/exif-rotated.jpg",
+      "contentType": "image/jpeg",
+      "sourceWidth": 120,
+      "sourceHeight": 80,
+      "orientedWidth": 80,
+      "orientedHeight": 120,
+      "sourceBytes": 1503,
+      "thumbnail": {
+        "width": 80,
+        "height": 120,
+        "bytes": 1223,
+        "reductionPct": 18.63
+      },
+      "detail": {
+        "width": 80,
+        "height": 120,
+        "bytes": 1469,
+        "reductionPct": 2.26
+      },
+      "localProcessingMs": 6.03
+    },
+    {
+      "file": "src/main/resources/static/images/banners/home-compact-hero.png",
+      "contentType": "image/png",
+      "sourceWidth": 1536,
+      "sourceHeight": 1024,
+      "orientedWidth": 1536,
+      "orientedHeight": 1024,
+      "sourceBytes": 1921355,
+      "thumbnail": {
+        "width": 320,
+        "height": 213,
+        "bytes": 12568,
+        "reductionPct": 99.35
+      },
+      "detail": {
+        "width": 1200,
+        "height": 800,
+        "bytes": 104172,
+        "reductionPct": 94.58
+      },
+      "localProcessingMs": 70.93
+    },
+    {
+      "file": "src/main/resources/static/images/banners/home-compact-mouse.png",
+      "contentType": "image/png",
+      "sourceWidth": 1536,
+      "sourceHeight": 1024,
+      "orientedWidth": 1536,
+      "orientedHeight": 1024,
+      "sourceBytes": 2119867,
+      "thumbnail": {
+        "width": 320,
+        "height": 213,
+        "bytes": 7749,
+        "reductionPct": 99.63
+      },
+      "detail": {
+        "width": 1200,
+        "height": 800,
+        "bytes": 98803,
+        "reductionPct": 95.34
+      },
+      "localProcessingMs": 66.41
+    },
+    {
+      "file": "src/main/resources/static/images/banners/home-compact-headset.png",
+      "contentType": "image/png",
+      "sourceWidth": 1536,
+      "sourceHeight": 1024,
+      "orientedWidth": 1536,
+      "orientedHeight": 1024,
+      "sourceBytes": 2073901,
+      "thumbnail": {
+        "width": 320,
+        "height": 213,
+        "bytes": 8878,
+        "reductionPct": 99.57
+      },
+      "detail": {
+        "width": 1200,
+        "height": 800,
+        "bytes": 99777,
+        "reductionPct": 95.19
+      },
+      "localProcessingMs": 72.08
+    },
+    {
+      "file": "src/main/resources/static/images/banners/home-flash-sale.jpg",
+      "contentType": "image/jpeg",
+      "sourceWidth": 1240,
+      "sourceHeight": 130,
+      "orientedWidth": 1240,
+      "orientedHeight": 130,
+      "sourceBytes": 105913,
+      "thumbnail": {
+        "width": 320,
+        "height": 34,
+        "bytes": 8000,
+        "reductionPct": 92.45
+      },
+      "detail": {
+        "width": 1200,
+        "height": 126,
+        "bytes": 53305,
+        "reductionPct": 49.67
+      },
+      "localProcessingMs": 14.59
+    },
+    {
+      "file": "src/main/resources/static/images/banners/home-main.jpg",
+      "contentType": "image/jpeg",
+      "sourceWidth": 920,
+      "sourceHeight": 420,
+      "orientedWidth": 920,
+      "orientedHeight": 420,
+      "sourceBytes": 58200,
+      "thumbnail": {
+        "width": 320,
+        "height": 146,
+        "bytes": 7655,
+        "reductionPct": 86.85
+      },
+      "detail": {
+        "width": 920,
+        "height": 420,
+        "bytes": 37580,
+        "reductionPct": 35.43
+      },
+      "localProcessingMs": 16.32
+    }
+  ]
+}

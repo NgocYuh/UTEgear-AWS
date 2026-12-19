@@ -81,8 +81,49 @@ class LambdaFlowTest(unittest.TestCase):
         self.assertEqual("READY", self.table.item["status"])
         self.assertEqual((320, 180), (self.table.item["outputs"]["thumbnail"]["width"],
                                       self.table.item["outputs"]["thumbnail"]["height"]))
-        self.assertEqual("SKIPPED", self.process()["result"])
+        expected_keys = dict(self.table.item["outputKeys"])
+        expected_outputs = dict(self.table.item["outputs"])
+
+        duplicate = self.process()
+        self.assertEqual("SKIPPED", duplicate["result"])
+        self.assertEqual("JOB_NOT_PENDING", duplicate["reason"])
+        self.assertEqual("READY", self.table.item["status"])
+        self.assertEqual(expected_keys, self.table.item["outputKeys"])
+        self.assertEqual(expected_outputs, self.table.item["outputs"])
         self.assertEqual(3, len(self.s3.objects))
+
+    def test_duplicate_event_for_failed_job_is_ignored(self):
+        self.s3.objects[(INPUT, self.key)] = (SAMPLES / "broken.jpg").read_bytes()
+        self.assertEqual("FAILED", self.process()["result"])
+        duplicate = self.process()
+        self.assertEqual("SKIPPED", duplicate["result"])
+        self.assertEqual("JOB_NOT_PENDING", duplicate["reason"])
+        self.assertEqual("FAILED", self.table.item["status"])
+        self.assertEqual("INVALID_IMAGE", self.table.item["error"]["code"])
+        self.assertEqual(1, len(self.s3.objects))
+
+    def test_apng_and_oversized_pixels_set_failed_with_contract_codes(self):
+        self.s3.objects[(INPUT, self.key)] = (SAMPLES / "animated.png").read_bytes()
+        self.s3.mime = "image/png"
+        apng_result = self.process()
+        self.assertEqual("UNSUPPORTED_FORMAT", apng_result["code"])
+        self.assertEqual("FAILED", self.table.item["status"])
+        self.assertEqual(1, len(self.s3.objects))
+
+        import zlib
+        png = bytearray((SAMPLES / "portrait.png").read_bytes())
+        png[16:24] = (5001).to_bytes(4, "big") + (5000).to_bytes(4, "big")
+        png[29:33] = zlib.crc32(png[12:29]).to_bytes(4, "big")
+        big_job_id = str(uuid.uuid4())
+        big_key = f"jobs/{big_job_id}/original"
+        self.record["s3"]["object"]["key"] = big_key
+        self.s3.objects[(INPUT, big_key)] = bytes(png)
+        self.table = FakeTable({"jobId": big_job_id, "status": "PENDING", "inputKey": big_key,
+                                "input": {"contentType": "image/png", "sizeBytes": len(png)}}, self.s3)
+        pixel_result = self.process()
+        self.assertEqual("IMAGE_TOO_LARGE", pixel_result["code"])
+        self.assertEqual("FAILED", self.table.item["status"])
+        self.assertNotIn("outputKeys", self.table.item)
 
     def test_broken_image_sets_failed_with_code(self):
         self.s3.objects[(INPUT, self.key)] = (SAMPLES / "broken.jpg").read_bytes()

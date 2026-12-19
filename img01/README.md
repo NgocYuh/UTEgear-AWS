@@ -21,3 +21,8 @@ python -m unittest discover -s img01 -p 'test_*.py' -v
 `lambda_handler.py` xử lý S3 ObjectCreated cho `jobs/{jobId}/original`: chỉ nhận job PENDING có inputKey khớp, cập nhật có điều kiện thành PROCESSING và ghi `processingStartedAt`, đọc/kiểm tra ảnh, PUT cả hai ảnh riêng tư vào bucket output, sau đó mới cập nhật có điều kiện thành READY cùng metadata. Ảnh hỏng hoặc lỗi ghi ảnh chuyển FAILED và có mã lỗi. Event lặp, object khác bucket hoặc job đã đổi trạng thái được bỏ qua. Nếu backend đã đánh dấu timeout, Lambda không ghi READY muộn.
 
 AWS-02 đã đóng gói các file `input_validation.py`, `image_processing.py`, `lambda_handler.py`, `watermark.png` cùng dependencies trong `requirements-lambda.txt`; handler là `lambda_handler.lambda_handler`. Cấu hình môi trường `INPUT_BUCKET`, `OUTPUT_BUCKET`, `JOBS_TABLE`, role Lambda, timeout 60 giây và trigger S3 input được ghi tại [quy trình AWS-02–04](../aws02-04/van-hanh.md). Không ghi thông tin đăng nhập trong mã. AWS-04 đã nghiệm thu độc lập trên tài khoản thật.
+
+## IMG-04–05
+
+- Đo dung lượng & kích thước trên 10 ảnh trong repo bằng `python img01/measure_images.py` (xuất kết quả ra [`reports/image/img04-measurement-results.json`](../reports/image/img04-measurement-results.json)).
+- Hướng dẫn chỉnh thông số ảnh, giải thích số liệu đo và kịch bản demo phần TV3 xem tại [`reports/image/img05-handover-and-demo.md`](../reports/image/img05-handover-and-demo.md).
