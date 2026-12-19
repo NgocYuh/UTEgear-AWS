@@ -1593,6 +1593,10 @@ Cập nhật cùng một mục khi task đổi trạng thái. Task `BLOCKED` ph�
 - Nghiệm thu còn thiếu: triển khai nhánh lên Render thử đã thống nhất, gửi multipart với tài khoản ADMIN, đối chiếu HTTP 202, mã job trên DynamoDB và object S3 theo mã đó. Gửi lại cùng key/tệp để xác minh không sinh job hoặc object mới. Ghi kết quả đã che định danh.
 - 16/12/2026: Đã đối chiếu `origin/main` tại `806e805`. Đưa BE-02 lên nhánh riêng để review. Cần kiểm tra Render với tài nguyên thử do nhóm AWS bàn giao như trên.
 
+- Đối soát 18/12/2026: Đã merge PR #9/#14, test local chạy lại đạt. Giữ Chờ kiểm tra: thiếu HTTP 202 từ Render thử, job DynamoDB/object S3 và retry cùng key trên AWS thật. [Biên bản kiểm tra](../progress-review-2026-12-18.md). Giữ IN REVIEW đến khi đạt nghiệm thu môi trường thử.
+
+- Bàn giao IAM sau phê duyệt ngày 18/12/2026: policy riêng đã gắn vào role local giới hạn; assume-role, transaction hai item và GetObject qua backend local đạt. DeleteItem bị từ chối, hai item thử đã được dọn. Không tạo access key. Render vẫn chưa cấu hình; giữ IN REVIEW cho nghiệm thu Render. [Bằng chứng](../../aws01-kiem-tra/springboot-scoped-check.json), [bàn giao](../../aws01-kiem-tra/springboot-render-handoff.md).
+
 ## BE-03: Trạng thái và ảnh xem trước
 
 - 16/12/2026 · `IN REVIEW` · TV1 (Sơn) · `codex/be-03-aws-image-status`. Kế thừa BE-02.
@@ -1600,11 +1604,15 @@ Cập nhật cùng một mục khi task đổi trạng thái. Task `BLOCKED` ph�
 - Khi bật tính năng, bổ sung `UTEGEAR_AWS_IMAGE_OUTPUT_BUCKET` khác bucket input và cấp quyền đọc hai file `jobs/*/thumbnail.jpg`, `jobs/*/detail.jpg` cho Spring Boot. Chờ kiểm tra trên Render thử với quyền AWS thật.
 - Kiểm thử local cho hai GET cùng lúc, Lambda hoàn thành trước timeout, PENDING, job mới và job khác sản phẩm. Kết quả chạy chung ghi tại BE-05.
 
+- Đối soát 18/12/2026: Đã merge PR #10/#15, test trạng thái/timeout/preview local đạt. Giữ Chờ kiểm tra: cần GET trạng thái và cả hai preview từ Render với quyền AWS thật. [Biên bản kiểm tra](../progress-review-2026-12-18.md). Giữ IN REVIEW đến khi đạt nghiệm thu môi trường thử.
+
 ## BE-04: Áp dụng ảnh sản phẩm
 
 - 16/12/2026 · `IN REVIEW` · TV1 (Sơn) · `codex/be-04-aws-apply`. Kế thừa BE-03.
 - Kiểm tra đủ hai JPEG trước khi đổi ảnh. Khóa dòng sản phẩm khi ghi, kiểm tra ACTIVE và phiên bản, giữ nguyên mốc áp dụng khi retry cùng job. Public GET chỉ đọc ảnh hiện hành của sản phẩm ACTIVE. DTO danh mục và admin bổ sung `awsPrimaryImage`, giữ ảnh Cloudinary, truy vấn theo lô cho danh sách.
 - Test DTO, service danh mục và upload đã đạt 36/36. Đối chiếu migration V7, xung đột đồng thời, API admin/public và hồi quy tại BE-05. Chờ kiểm tra tích hợp Render trước khi nghiệm thu.
+
+- Đối soát 18/12/2026: Đã merge PR #11/#16, test áp dụng/phiên bản/public local đạt. Giữ Chờ kiểm tra: chưa nghiệm thu áp dụng, thay ảnh và quyền public trên Render. [Biên bản kiểm tra](../progress-review-2026-12-18.md). Giữ IN REVIEW đến khi đạt nghiệm thu môi trường thử.
 
 ## BE-05: Kiểm thử tích hợp và hồi quy
 
@@ -1614,6 +1622,13 @@ Cập nhật cùng một mục khi task đổi trạng thái. Task `BLOCKED` ph�
 - Chạy [AwsImageFlowTest](../../src/test/java/com/utegear/media/aws/AwsImageFlowTest.java) với PostgreSQL 18.6 tạm trên localhost. Flyway chạy từ V1 tới V7, Hibernate `validate` thành công, 7/7 test đạt. Để khởi động được với schema Flyway, sửa ánh xạ cũ của ReviewImage sang secure_url, dùng mốc tạo của review thay cho cột created_at không tồn tại trên review_images. Chưa nghiệm thu nghiệp vụ ghi ảnh đánh giá.
 - MockMvc và JPA chạy thật, giả lập SDK S3, DynamoDB và kết quả Lambda. Đã thử upload multipart, retry giữ job, truy vấn trạng thái và preview, áp dụng lặp, A → B → gửi lại A, hai lượt ghi đầu tiên đồng thời, lỗi thiếu output, phân quyền và thu hồi ảnh công khai khi đổi ảnh hoặc ẩn sản phẩm.
 - Để nghiệm thu trên Render thử cần cấu hình BE-02, bucket output của BE-03 và quyền AWS cho Spring Boot. Dùng ADMIN tải JPEG rồi tra cùng jobId qua DynamoDB và hai object S3. Đối chiếu preview, áp dụng và đọc lại từ danh mục. Thử thêm tệp hỏng để xác nhận FAILED và không thể áp dụng. Chưa triển khai môi trường ngoài hoặc thay dữ liệu thật.
+
+- Đối soát 18/12/2026: Đã merge PR #12. Chạy lại Maven: 339 test, 0 failure/error, 4 bỏ qua vì thiếu Docker; AWS SDK dùng mock, tích hợp lượt này dùng H2. Còn nghiệm thu Render/AWS thật. [Biên bản kiểm tra](../progress-review-2026-12-18.md). Giữ IN REVIEW đến khi đạt nghiệm thu môi trường thử.
+
+- Kiểm tra khởi động local AWS ngày 18/12/2026: cấu hình cũ đã được đặt trong file local bị Git bỏ qua; Flyway đã kiểm tra V1–V7 và áp dụng V7 lên Supabase được người dùng chọn. Khi bật AWS, client thật phát hiện thiếu TlsSocketStrategy do HTTP dependency cũ của Spring Boot. Đã khớp `httpclient5.version=5.6.4`, `httpcore5.version=5.4.3` theo AWS SDK 2.56.0; thêm AwsImageUploadConfigurationTest xây/đóng client thật mà không gọi AWS. `clean verify`: BUILD SUCCESS, 340 tests, 0 failures/errors, 4 skipped. Backend local bật AWS đã khởi động; GET sản phẩm thử trả 200. Phiên CLI, bảng và hai bucket được kiểm tra chỉ đọc; chưa có nghiệm thu POST upload/preview/apply qua backend ở bước này. Không thay trạng thái nghiệm thu Render. Log nội bộ tại `.build/be-startup/`; không lưu credential trong Git.
+
+- Kiểm tra thủ công 18/12/2026: Bổ sung kiểm tra thủ công local AWS thật: người dùng nhận POST 202/READY, GET trạng thái, preview detail; sau Apply, API public đúng job và cả hai JPEG trả 200. Thumbnail 320×180, detail 640×360. Chưa thử đầy đủ lỗi/quyền/retry và chưa nghiệm thu Render. Giữ IN REVIEW. [Biên bản local](../backend/aws-local-manual-check-2026-12-18.md).
+
 - Đối soát `main` tại `4eb7d77` xác nhận phần tích hợp BE-05 đã `DONE` ngày 18/12/2026 qua [PR #17](https://github.com/NgocYuh/UTEgear-AWS/pull/17), merge commit `b601137cbea668c896e6c655e9d16ab999e20c07`.
 
 ### BE-05 — Sửa lỗi khởi động AWS trên Render

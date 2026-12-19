@@ -1,0 +1,26 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ImageJobRecords",
+      "Effect": "Allow",
+      "Action": ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:UpdateItem"],
+      "Resource": ["arn:aws:dynamodb:ap-southeast-2:ACCOUNT_ID_REDACTED:table/IMAGE_JOBS_TABLE_REDACTED"]
+    },
+    {
+      "Sid": "UploadOriginals",
+      "Effect": "Allow",
+      "Action": ["s3:PutObject", "s3:GetObject"],
+      "Resource": ["arn:aws:s3:::INPUT_BUCKET_REDACTED/jobs/*/original"]
+    },
+    {
+      "Sid": "ReadProcessedImages",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject"],
+      "Resource": [
+        "arn:aws:s3:::OUTPUT_BUCKET_REDACTED/jobs/*/thumbnail.jpg",
+        "arn:aws:s3:::OUTPUT_BUCKET_REDACTED/jobs/*/detail.jpg"
+      ]
+    }
+  ]
+}

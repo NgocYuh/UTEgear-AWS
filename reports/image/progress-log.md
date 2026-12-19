@@ -21,3 +21,9 @@
 - Mã: [`lambda_handler.py`](../../img01/lambda_handler.py). S3 ObjectCreated → claim PENDING có điều kiện → kiểm tra/tạo ảnh → PUT hai file → cập nhật READY có điều kiện. Ảnh hỏng FAILED/INVALID_IMAGE, lỗi PUT FAILED/OUTPUT_WRITE_FAILED; event lặp và READY cạnh tranh timeout được xử lý.
 - Test: fake S3/DynamoDB xác nhận có đủ hai object trước lúc ghi READY, không ghi READY khi PUT thứ hai lỗi, ảnh hỏng có mã lỗi, event lặp không chạy lại, trạng thái timeout thắng ghi muộn. `python -m unittest discover -s img01 -p 'test_*.py' -v`: **13/13 test đạt** tính cả IMG-01/02.
 - Mã mới đã chạy trên AWS thật: ca JPEG `READY` có hai output; ca ảnh hỏng `FAILED/INVALID_IMAGE` không có output; log tra được theo jobId. Bằng chứng chi tiết trong biên bản AWS-04. Tích hợp Spring Boot vẫn thuộc BE-02–05.
+
+## Đối soát IMG-01–05 ngày 18/12/2026
+
+- Chạy lại 13/13 test IMG-01–03 đạt; giữ Hoàn thành theo phạm vi cũ. Chưa phát lại T05 trên AWS dev trong lượt đối soát này.
+- IMG-04 chưa có báo cáo đo theo bộ mẫu; số liệu một ca JPEG AWS-04 chưa đủ để nghiệm thu bộ đo. IMG-05 chưa có bàn giao kết quả đo phụ thuộc IMG-04. Hai task giữ Chưa làm.
+- [Biên bản kiểm tra](../progress-review-2026-12-18.md).

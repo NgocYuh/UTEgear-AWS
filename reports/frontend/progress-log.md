@@ -1,5 +1,13 @@
 # Nhật ký tiến độ Frontend
 
+## FE-04: Kiểm thử toàn luồng tại trình duyệt
+
+- Trạng thái: `IN PROGRESS`.
+- Phụ trách theo kế hoạch: TV4 (Hương). Ngày cập nhật: 2026-12-18.
+- Đã quan sát ảnh trình duyệt do người dùng gửi: trang chi tiết local hiển thị ảnh AWS có watermark và thumbnail mới cạnh ảnh Cloudinary cũ. Upload và Apply trong lượt này được thực hiện bằng Postman, chưa xác nhận qua form admin.
+- Chưa nghiệm thu toàn bộ T01–T04 trên trình duyệt, các vị trí FE-03, môi trường Render hoặc video. Không dùng một ảnh trang chi tiết để đánh dấu hoàn tất task.
+- [Biên bản kiểm tra local](../backend/aws-local-manual-check-2026-12-18.md).
+
 ## FE-05: Điều phối demo và bàn giao phần giao diện
 
 - Trạng thái: `IN PROGRESS` (đã hoàn tất checklist trình duyệt, kịch bản chuyển người 6 phút, bảng file/hàm bàn giao, câu hỏi vấn đáp và biểu mẫu `FE-04`; còn quay clip dự phòng sau khi chạy xong `FE-04` trên Render bật AWS thật).
@@ -18,9 +26,11 @@
 - Bước tiếp theo:
   - Khi Render thử chạy thật với AWS, thực hiện `FE-04` (chụp minh chứng T01–T04), quay clip dự phòng và hoàn tất `FE-05`.
 
+- Đối soát: FE-05 đã merge vào main tại `4eb7d77`; còn đồng bộ demo v1.4, nghiệm thu FE-04 và video dự phòng. [Biên bản](../progress-review-2026-12-18.md).
+
 ## FE-03: Hiển thị thumbnail và ảnh chi tiết có watermark trên storefront
 
-- Trạng thái: `IN REVIEW` (đã triển khai đầy đủ hiển thị `awsPrimaryImage` theo BE-04 và kiểm thử cục bộ; chờ review/merge và kiểm chứng trình duyệt với ảnh AWS thật ở `FE-04`).
+- Trạng thái: `IN REVIEW` (đã triển khai đầy đủ hiển thị `awsPrimaryImage` theo BE-04 và kiểm thử cục bộ; đã merge PR #18, còn kiểm chứng trình duyệt với ảnh AWS thật ở `FE-04`).
 - Branch: `feat/fe-03-aws-storefront-images` (kế thừa `feat/fe-02-aws-image-live`).
 - Phụ trách theo kế hoạch AWS: TV4 (Hương).
 - Ngày cập nhật: 2026-12-18.
@@ -38,6 +48,10 @@
   - Cần kiểm chứng trực quan cùng ảnh AWS thật trên Render tại `FE-04`.
 - Bước tiếp theo:
   - Chuẩn bị bộ tài liệu điều phối demo & bàn giao (`FE-05`), sau đó chạy kiểm thử trình duyệt (`FE-04`) khi Render bật cấu hình AWS thật.
+
+- Đối soát 18/12/2026: [PR #18](https://github.com/NgocYuh/UTEgear-AWS/pull/18), merge `f63c8e9`; bộ frontend hiện hành 94/94 đạt. Giữ IN REVIEW vì còn thiếu nghiệm thu FE-04 với ảnh AWS thật. [Biên bản](../progress-review-2026-12-18.md).
+
+- Kiểm tra thủ công 18/12/2026: Ảnh người dùng gửi xác nhận trang chi tiết local hiển thị detail AWS có watermark và thumbnail mới cạnh ảnh cũ. API public được đọc lại, hai JPEG trả 200. Chưa xác nhận toàn bộ vị trí hiển thị/Render; giữ IN REVIEW. [Biên bản local](../backend/aws-local-manual-check-2026-12-18.md).
 
 ## FE-02: Nối upload, xem trước và Áp dụng ảnh với API thật
 
@@ -62,12 +76,18 @@
 - Bước tiếp theo:
   - Triển khai `FE-03` (hiển thị thumbnail và ảnh chi tiết có watermark trên storefront) và kiểm thử trình duyệt ở `FE-04`.
 
+- Đối soát 18/12/2026 tại main `f63c8e9`: 11/11 ca AWS image jobs trong bộ 94/94 frontend đạt; giữ IN REVIEW cho phần nghiệm thu live Render/AWS. [Biên bản](../progress-review-2026-12-18.md).
+
 ## FE-01: Dựng form upload và trạng thái ảnh AWS bằng mock
 
-- Trạng thái: `IN REVIEW` (chờ nhóm kiểm tra và đối chiếu trước khi nối API thật ở `FE-02`).
+- Trạng thái: `DONE` cho phạm vi giao diện mock FE-01.
 - Branch: `feat/fe-01-aws-image-ui`.
 - Phụ trách theo kế hoạch AWS: TV4 (Hương).
-- Ngày cập nhật: 2026-12-09.
+- Ngày cập nhật: 2026-12-18.
+- Ngày hoàn tất được xác nhận: 2026-12-18.
+- Pull Request: https://github.com/NgocYuh/UTEgear-AWS/pull/8
+- Merge commit: `1416efaf541b76e5faccbb03ebfd46683a276e23`.
+- Đối soát: test mock trong bộ frontend chạy lại 94/94 đạt; có nhật ký kiểm tra trình duyệt local dưới đây. [Biên bản kiểm tra](../progress-review-2026-12-18.md). Luồng thật và FE-04 chưa được nghiệm thu ở đây.
 - Phạm vi: `src/main/resources/templates/admin/products/list.html`, `src/main/resources/static/js/domain/aws-image-jobs.js`, `src/main/resources/static/js/domain/media-manager.js`, `src/main/resources/static/js/mock/aws-image-jobs.json`, `tests/frontend/aws-image-jobs.test.mjs`.
 - Đã làm:
   - Bổ sung khu vực **Ảnh đại diện xử lý tự động qua AWS (Thumbnail & Watermark)** trong `#product-media` tại `/admin/products`, giữ nguyên 100% form và hành vi quản lý ảnh Cloudinary cũ.
@@ -89,7 +109,7 @@
 - Vướng mắc hoặc phần còn thiếu:
   - Chưa nối API thật `BE-02`–`BE-04` (thuộc phạm vi `FE-02`).
 - Bước tiếp theo:
-  - Nhóm review `FE-01`; chuẩn bị `FE-03` (hiển thị `awsPrimaryImage` ở thẻ/chi tiết sản phẩm) và nối API thật ở `FE-02` sau khi `BE-02`–`BE-04` sẵn sàng.
+  - FE-01 đã đủ tiêu chí; nghiệm thu live API và trình duyệt tiếp tục tại FE-02/03/04.
 
 ## FE-CHECKOUT-SMART-FLOW: Tối ưu địa chỉ giao hàng và tự động đề xuất chi nhánh xuất hàng
 
